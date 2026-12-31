@@ -5,7 +5,7 @@
 
 normieshack is a coding practice tracker that works like Strava. Solve one problem every morning with a timer, write down the solution, and keep your streak.
 
-**[Open the app](https://normieshack.bear-paggle.workers.dev)** · [Problems](#problems) · [Run your own](#run-your-own) · [Development](#development)
+**[Open the app](https://normieshack.pages.dev)** · [Problems](#problems) · [Run your own](#run-your-own) · [Development](#development)
 
 ![Home page with this week's streak, the problem in progress, and the activity feed](docs/home.png)
 
@@ -100,6 +100,7 @@ Built with SvelteKit 3 and Svelte 5, Supabase (Postgres and Google login), Tailw
 | `src/lib/timer.ts` | The two timer phases |
 | `src/routes/(app)` | Home, Problems, Record, Notes, Profile, and Activities |
 | `supabase/migrations` | Tables and access rules |
+| `pages/_worker.js` | Forwards normieshack.pages.dev to the Worker |
 
 ```bash
 pnpm test
