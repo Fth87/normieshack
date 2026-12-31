@@ -1,5 +1,6 @@
 <script lang="ts">
 	import { page } from '$app/state';
+	import CaretDown from 'phosphor-svelte/lib/CaretDownIcon';
 	import ChartLine from 'phosphor-svelte/lib/ChartLineUpIcon';
 	import CircleDot from 'phosphor-svelte/lib/RecordIcon';
 	import House from 'phosphor-svelte/lib/HouseIcon';
@@ -10,6 +11,7 @@
 	import type { LayoutProps } from './$types';
 
 	let { data, children }: LayoutProps = $props();
+	let menu = $state<HTMLElement>();
 
 	const tabs = [
 		{ href: '/', label: 'Beranda', icon: House, match: ['/'] },
@@ -35,8 +37,19 @@
 		</nav>
 		<div class="ml-auto flex items-center gap-4">
 			<a class="hidden h-9 items-center rounded-md border border-link px-4 font-semibold text-link hover:bg-muted md:flex" href="/rekam">Rekam latihan</a>
-			<form method="POST" action="/masuk?/keluar"><button class="py-2 text-sm text-muted-foreground hover:text-foreground">Keluar</button></form>
-			<Avatar name={data.name} class="hidden size-8 text-sm sm:grid" />
+			<button class="flex items-center gap-1 rounded-full py-1 [anchor-name:--profil]" popovertarget="menu-profil" aria-label="Menu profil">
+				<Avatar name={data.name} class="size-9 text-sm" /><CaretDown class="size-4" weight="bold" aria-hidden="true" />
+			</button>
+			<!-- Popover bawaan browser: menutup sendiri saat klik di luar atau Esc. -->
+			<div bind:this={menu} id="menu-profil" popover class="profile-menu w-64 rounded-lg border bg-background py-2 text-foreground shadow-lg">
+				<div class="border-b px-4 pt-1 pb-3">
+					<p class="truncate font-bold">{data.name}</p>
+					<p class="truncate text-sm text-muted-foreground">{data.email}</p>
+				</div>
+				<a class="mt-2 block px-4 py-2.5 hover:bg-muted" href="/progres" onclick={() => menu?.hidePopover()}>Profil saya</a>
+				<a class="block px-4 py-2.5 hover:bg-muted" href="/aktivitas" onclick={() => menu?.hidePopover()}>Aktivitas saya</a>
+				<form class="mt-2 border-t pt-2" method="POST" action="/masuk?/keluar"><button class="w-full px-4 py-2.5 text-left hover:bg-muted">Keluar</button></form>
+			</div>
 		</div>
 	</div>
 </header>

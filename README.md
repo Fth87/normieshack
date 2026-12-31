@@ -31,36 +31,45 @@ Ada 221 soal bawaan untuk persiapan tes kerja AI Engineer.
 
 ## Menjalankan
 
-Butuh Node 24, pnpm 11, dan Docker.
+Butuh Node 24, pnpm 11, proyek [Supabase](https://supabase.com/dashboard), dan proyek [Google Cloud](https://console.cloud.google.com). Login hanya lewat Google.
+
+1. Jalankan isi `supabase/migrations` di SQL Editor Supabase.
+2. Di [Google Auth Platform](https://console.cloud.google.com/auth/clients), buat OAuth client jenis Web application. Isi Authorized redirect URIs dengan `https://<ref-proyek>.supabase.co/auth/v1/callback`.
+3. Di Supabase, buka Authentication, Sign In / Providers, lalu aktifkan Google dengan Client ID dan Client Secret tadi. Matikan provider Email.
+4. Di Authentication, URL Configuration, isi Site URL dengan `http://localhost:5180` dan tambahkan `http://localhost:5180/auth/confirm` ke Redirect URLs.
+5. Pasang dan jalankan aplikasinya:
 
 ```bash
 git clone https://github.com/Fth87/mycode.git
 cd mycode
 pnpm install
-pnpm db:start
 cp .env.example .env
 ```
 
-Isi `PUBLIC_SUPABASE_PUBLISHABLE_KEY` di `.env` dengan `PUBLISHABLE_KEY` dari keluaran `pnpm db:start`, lalu:
+Isi `.env` dengan URL proyek dan publishable key, lalu:
 
 ```bash
 pnpm dev
 ```
 
-Buka http://localhost:5180 dan buat akun. Data tersimpan di Docker dan tetap ada setelah `pnpm db:stop`, tetapi `supabase db reset` menghapus semuanya.
+Buka http://localhost:5180. Client Secret hanya disimpan di Supabase, jangan ditaruh di `.env` atau di kode.
 
-### Memakai Supabase online
+### Supabase lokal
 
-1. Buat proyek di [Supabase](https://supabase.com/dashboard).
-2. Jalankan isi `supabase/migrations` di SQL Editor proyek itu.
-3. Di Authentication, URL Configuration, isi Site URL dengan alamat aplikasi dan tambahkan `<alamat aplikasi>/auth/confirm` ke Redirect URLs.
-4. Isi `.env` dengan URL proyek dan publishable key. Docker tidak diperlukan lagi.
+Untuk database di komputer sendiri lewat Docker, tambahkan `http://127.0.0.1:55321/auth/v1/callback` ke Authorized redirect URIs. Lalu buat `supabase/.env`, yang tidak ikut ke git:
+
+```
+SUPABASE_AUTH_EXTERNAL_GOOGLE_CLIENT_ID=
+SUPABASE_AUTH_EXTERNAL_GOOGLE_SECRET=
+```
+
+Jalankan `pnpm db:start` dan salin `API_URL` serta `PUBLISHABLE_KEY` ke `.env`. `supabase db reset` menghapus semua data.
 
 Tiap tabel memakai Row Level Security, jadi satu akun hanya bisa membaca dan mengubah datanya sendiri.
 
 ## Teknologi
 
-SvelteKit 3 dan Svelte 5, Supabase (Postgres dan Auth), Tailwind CSS 4, shadcn-svelte, dan Tiptap.
+SvelteKit 3 dan Svelte 5, Supabase (Postgres dan login Google), Tailwind CSS 4, shadcn-svelte, dan Tiptap.
 
 | Lokasi | Isi |
 | --- | --- |
@@ -82,6 +91,7 @@ Setelah mengubah tabel, jalankan `pnpm db:types`.
 - Ikon: [Phosphor Icons](https://phosphoricons.com), lisensi MIT
 - Ilustrasi: [Open Doodles](https://www.opendoodles.com) oleh Pablo Stanley, CC0, warnanya disesuaikan
 - Huruf: [Schibsted Grotesk](https://github.com/schibsted/schibsted-grotesk), lisensi OFL
+- Logo Google pada tombol masuk: dari [panduan merek Google](https://developers.google.com/identity/branding-guidelines)
 - Logo mycode dibuat untuk proyek ini
 
-mycode tidak berafiliasi dengan Strava, NeetCode, atau LeetCode.
+mycode tidak berafiliasi dengan Strava, NeetCode, LeetCode, atau Google.

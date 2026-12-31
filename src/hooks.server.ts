@@ -22,7 +22,10 @@ export const handle: Handle = async ({ event, resolve }) => {
 	// getClaims memverifikasi JWT, getSession tidak.
 	const { data } = await event.locals.supabase.auth.getClaims();
 	event.locals.userId = data?.claims.sub ?? null;
-	event.locals.name = data?.claims.email?.split('@')[0] ?? '';
+	// Nama dan foto dari Google. Hanya untuk ditampilkan, karena user_metadata bisa diubah pemilik akun.
+	const { full_name, avatar_url } = data?.claims.user_metadata ?? {};
+	const email = data?.claims.email ?? '';
+	event.locals.profile = { name: full_name || email.split('@')[0], email, photo: avatar_url };
 
 	const { pathname } = event.url;
 	const open = pathname === '/masuk' || pathname.startsWith('/auth/');

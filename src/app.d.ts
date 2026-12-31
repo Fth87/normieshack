@@ -6,7 +6,7 @@ declare global {
 		interface Locals {
 			supabase: SupabaseClient<Database>;
 			userId: string | null;
-			name: string;
+			profile: { name: string; email: string; photo?: string };
 		}
 	}
 }

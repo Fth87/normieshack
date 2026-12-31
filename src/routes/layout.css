@@ -84,6 +84,17 @@
 	@apply -mx-4 min-w-0 bg-background px-4 py-5 sm:mx-0 sm:rounded-lg sm:border sm:px-6;
 }
 
+/* Menempel di bawah tombol profil. Browser tanpa anchor positioning memakai pojok kanan atas. */
+.profile-menu {
+	inset: 3.75rem 1rem auto auto;
+
+	@supports (top: anchor(bottom)) {
+		position-anchor: --profil;
+		top: calc(anchor(bottom) + 0.25rem);
+		right: anchor(right);
+	}
+}
+
 /* Isi editor */
 .prose-note {
 	@apply text-lg leading-[1.65] outline-none;

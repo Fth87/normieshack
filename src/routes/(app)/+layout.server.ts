@@ -1,3 +1,3 @@
 import type { LayoutServerLoad } from './$types';
 
-export const load: LayoutServerLoad = ({ locals }) => ({ name: locals.name });
+export const load: LayoutServerLoad = ({ locals }) => locals.profile;
