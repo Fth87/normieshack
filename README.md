@@ -1,43 +1,42 @@
-<img src="static/icon-192.png" alt="" width="72">
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/banner-dark.png">
+  <img src="docs/banner-light.png" alt="normieshack: one coding problem every morning, for 365 days">
+</picture>
 
-# normieshack
+normieshack is a coding practice tracker that works like Strava. Solve one problem every morning with a timer, write down the solution, and keep your streak.
 
-Strava, but for coding practice. Solve one problem every morning with a timer, write down the solution, and keep your streak.
+**[Open the app](https://normieshack.bear-paggle.workers.dev)** · [Problems](#problems) · [Run your own](#run-your-own) · [Development](#development)
 
-![normieshack home: this week's streak, the problem in progress, and the activity feed](docs/home.png)
+![Home page with this week's streak, the problem in progress, and the activity feed](docs/home.png)
 
 ## How it works
 
 1. **Pick a problem.** The app recommends one every day. You can choose another or add your own.
-2. **Record.** There are two timers with adjustable durations: attempt it yourself, then study the solution and rewrite the code.
+2. **Record.** Two timers with adjustable durations: attempt it yourself, then study the solution and rewrite the code.
 3. **Save.** Log the result and the key idea. The day counts toward your streak even if you did not finish.
 4. **Recall.** Solved problems come back days later, so you can test whether you still remember them.
 
 | Problem and solution editor | Progress and streak calendar |
 | --- | --- |
-| ![Problem page with timer and code editor](docs/problem.png) | ![12-week chart, streak calendar, and personal records](docs/profile.png) |
+| ![Problem page with a timer and a code editor](docs/problem.png) | ![12-week chart, streak calendar, and personal records](docs/profile.png) |
 
 ## Problems
 
-The app ships with 612 problems for AI Engineer interview prep.
+612 problems for AI Engineer interview prep. 444 of them are Easy, enough for a new one every day of the year. The track changes with the day of the week.
 
-| Track | Count | Source |
-| --- | --- | --- |
-| Algorithms | 350 | NeetCode 150 plus 200 free Easy problems on LeetCode |
-| SQL | 68 | Free LeetCode database problems |
-| ML coding | 68 | 16 written for this app, 52 on Deep-ML |
-| RAG and agents | 64 | Written for this app |
-| Interview theory | 62 | Written for this app |
+| Track | Easy | Medium | Hard | Source |
+| --- | --: | --: | --: | --- |
+| Algorithms | 228 | 101 | 21 | NeetCode 150 and free Easy problems on LeetCode |
+| SQL | 55 | 12 | 1 | Free database problems on LeetCode |
+| ML coding | 57 | 8 | 3 | 52 on Deep-ML, 16 written for this app |
+| RAG and agents | 52 | 8 | 4 | Written for this app |
+| Interview theory | 52 | 8 | 2 | Written for this app |
 
-## Running it
+Problems from other sites are stored as a title and a link. You solve them on the original site, which may ask you to sign in.
 
-You need Node 24, pnpm 11, a [Supabase](https://supabase.com/dashboard) project, and a [Google Cloud](https://console.cloud.google.com) project. Login is Google only.
+## Run your own
 
-1. Run the files in `supabase/migrations`, in order, in the Supabase SQL Editor.
-2. In [Google Auth Platform](https://console.cloud.google.com/auth/clients), create an OAuth client of type Web application. Set Authorized redirect URIs to `https://<project-ref>.supabase.co/auth/v1/callback`.
-3. In Supabase, open Authentication, Sign In / Providers, and enable Google with that Client ID and Client Secret. Turn off the Email provider.
-4. In Authentication, URL Configuration, set the Site URL to `http://localhost:5180` and add `http://localhost:5180/auth/confirm` to the Redirect URLs.
-5. Install the app:
+You need Node 24, pnpm 11, and free accounts on [Supabase](https://supabase.com/dashboard) and [Google Cloud](https://console.cloud.google.com). Google is the only way to log in.
 
 ```bash
 git clone https://github.com/Fth87/normieshack.git
@@ -46,17 +45,28 @@ pnpm install
 cp .env.example .env
 ```
 
-Fill in `.env` with the project URL and publishable key, then run:
+Set up the two services once, fill in `.env` with your Supabase project URL and publishable key, then start the app on http://localhost:5180:
 
 ```bash
 pnpm dev
 ```
 
-Open http://localhost:5180. The Client Secret belongs in Supabase only, never in `.env` or in the code.
+<details>
+<summary><b>Set up Supabase and Google login</b></summary>
 
-### Local Supabase
+1. Run the files in `supabase/migrations`, in order, in the Supabase SQL Editor.
+2. In [Google Auth Platform](https://console.cloud.google.com/auth/clients), create an OAuth client of type Web application. Set Authorized redirect URIs to `https://<project-ref>.supabase.co/auth/v1/callback`.
+3. In Supabase, open Authentication, Sign In / Providers, and enable Google with that Client ID and Client Secret. Turn off the Email provider.
+4. In Authentication, URL Configuration, set the Site URL to `http://localhost:5180` and add `http://localhost:5180/auth/confirm` to the Redirect URLs.
 
-To run the database on your own machine with Docker, add `http://127.0.0.1:55321/auth/v1/callback` to the Authorized redirect URIs. Then create `supabase/.env`, which git ignores:
+The Client Secret belongs in Supabase only, never in `.env` or in the code.
+
+</details>
+
+<details>
+<summary><b>Use a local Supabase instead</b></summary>
+
+With Docker running, add `http://127.0.0.1:55321/auth/v1/callback` to the Authorized redirect URIs of your Google client. Then create `supabase/.env`, which git ignores:
 
 ```
 SUPABASE_AUTH_EXTERNAL_GOOGLE_CLIENT_ID=
@@ -65,11 +75,23 @@ SUPABASE_AUTH_EXTERNAL_GOOGLE_SECRET=
 
 Run `pnpm db:start` and copy `API_URL` and `PUBLISHABLE_KEY` into `.env`. Note that `supabase db reset` deletes all data.
 
-Every table uses Row Level Security, so an account can only read and change its own data.
+</details>
 
-## Tech
+<details>
+<summary><b>Deploy to Cloudflare Workers</b></summary>
 
-SvelteKit 3 and Svelte 5, Supabase (Postgres and Google login), Tailwind CSS 4, shadcn-svelte, and Tiptap.
+```bash
+pnpm exec cf auth login
+pnpm run deploy
+```
+
+The build reads `.env`, so the deployed app uses the same Supabase project. Add `https://<your-address>/auth/confirm` to the Redirect URLs in Supabase, and set the Site URL to your address.
+
+</details>
+
+## Development
+
+Built with SvelteKit 3 and Svelte 5, Supabase (Postgres and Google login), Tailwind CSS 4, shadcn-svelte, and Tiptap. It runs on Cloudflare Workers.
 
 | Location | Contents |
 | --- | --- |
@@ -84,9 +106,11 @@ pnpm test
 pnpm check
 ```
 
-After changing a table, run `pnpm db:types`.
+After changing a table, run `pnpm db:types`. Commits follow [Conventional Commits](https://www.conventionalcommits.org).
 
-## Assets
+Every table uses Row Level Security, so an account can only read and change its own data.
+
+## Credits
 
 - Icons: [Phosphor Icons](https://phosphoricons.com), MIT license
 - Illustrations: [Open Doodles](https://www.opendoodles.com) by Pablo Stanley, CC0, recolored
