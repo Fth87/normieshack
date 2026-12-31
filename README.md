@@ -118,4 +118,4 @@ Every table uses Row Level Security, so an account can only read and change its 
 - Google logo on the login button: from the [Google brand guidelines](https://developers.google.com/identity/branding-guidelines)
 - The normieshack logo was made for this project
 
-normieshack is not affiliated with Strava, NeetCode, LeetCode, or Google.
+normieshack is not affiliated with Strava, NeetCode, LeetCode, Deep-ML, or Google.
