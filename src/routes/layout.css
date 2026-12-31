@@ -1,0 +1,167 @@
+@import 'tailwindcss';
+
+/* Dipakai komponen shadcn: bits-ui menulis data-state, bukan data-checked. */
+@custom-variant data-checked (&:where([data-state='checked']));
+
+:root {
+	color-scheme: light dark;
+	--radius: 0.375rem;
+	--background: light-dark(#fff, #1d1d1b);
+	--foreground: light-dark(#1f1f1d, #fff);
+	--page: light-dark(#f3f3f1, #000);
+	--card: var(--background);
+	--card-foreground: var(--foreground);
+	--popover: var(--background);
+	--popover-foreground: var(--foreground);
+	/* Teks putih di atas oranye ini hanya lolos kontras kalau besar dan tebal, lihat varian default Button. */
+	--primary: #fc5200;
+	--primary-foreground: #fff;
+	/* Oranye untuk teks kecil. */
+	--link: light-dark(#c23a00, #ff7133);
+	--secondary: light-dark(#ecece9, #333330);
+	--secondary-foreground: var(--foreground);
+	--muted: light-dark(#f3f3f1, #2b2b28);
+	--muted-foreground: light-dark(#62625d, #b4b4ae);
+	--accent: var(--muted);
+	--accent-foreground: var(--foreground);
+	--destructive: light-dark(#c4162a, #ff8087);
+	--border: light-dark(#e0e0db, #3b3b37);
+	--input: light-dark(#8f8f88, #7c7c75);
+	--ring: light-dark(#1f1f1d, #fff);
+}
+
+@theme inline {
+	--font-sans: 'Schibsted Grotesk Variable', system-ui, sans-serif;
+	--radius-sm: calc(var(--radius) * 0.6);
+	--radius-md: calc(var(--radius) * 0.8);
+	--radius-lg: var(--radius);
+	--color-page: var(--page);
+	--color-link: var(--link);
+	--color-background: var(--background);
+	--color-foreground: var(--foreground);
+	--color-card: var(--card);
+	--color-card-foreground: var(--card-foreground);
+	--color-popover: var(--popover);
+	--color-popover-foreground: var(--popover-foreground);
+	--color-primary: var(--primary);
+	--color-primary-foreground: var(--primary-foreground);
+	--color-secondary: var(--secondary);
+	--color-secondary-foreground: var(--secondary-foreground);
+	--color-muted: var(--muted);
+	--color-muted-foreground: var(--muted-foreground);
+	--color-accent: var(--accent);
+	--color-accent-foreground: var(--accent-foreground);
+	--color-destructive: var(--destructive);
+	--color-border: var(--border);
+	--color-input: var(--input);
+	--color-ring: var(--ring);
+}
+
+@layer base {
+	* {
+		@apply border-border;
+	}
+	body {
+		@apply bg-page text-foreground antialiased;
+	}
+	h1,
+	h2,
+	h3 {
+		text-wrap: balance;
+	}
+	:focus-visible {
+		outline: 2px solid var(--ring);
+		outline-offset: 2px;
+	}
+}
+
+@utility link {
+	@apply font-semibold text-link hover:underline hover:underline-offset-4;
+}
+
+/* Panel putih di atas latar abu, menempel ke tepi layar di HP. */
+@utility panel {
+	@apply -mx-4 min-w-0 bg-background px-4 py-5 sm:mx-0 sm:rounded-lg sm:border sm:px-6;
+}
+
+/* Isi editor */
+.prose-note {
+	@apply text-lg leading-[1.65] outline-none;
+
+	> * + * {
+		margin-top: 1.1em;
+	}
+	h2 {
+		@apply text-2xl leading-tight font-bold;
+		margin-top: 1.6em;
+	}
+	h3 {
+		@apply text-xl leading-snug font-semibold;
+		margin-top: 1.4em;
+	}
+	> :first-child {
+		margin-top: 0;
+	}
+	h2 + *,
+	h3 + * {
+		margin-top: 0.5em;
+	}
+	ul {
+		@apply list-disc pl-6;
+	}
+	ol {
+		@apply list-decimal pl-6;
+	}
+	li + li {
+		margin-top: 0.35em;
+	}
+	blockquote {
+		@apply pl-6 text-xl text-muted-foreground;
+	}
+	a {
+		@apply text-link underline underline-offset-4;
+	}
+	code {
+		@apply rounded-sm bg-muted px-1 py-0.5 text-[0.85em];
+	}
+	pre {
+		@apply overflow-x-auto rounded-lg bg-muted p-4 text-sm leading-relaxed;
+		tab-size: 4;
+	}
+	pre code {
+		@apply bg-transparent p-0 text-[1em];
+	}
+	hr {
+		@apply mx-auto w-24;
+	}
+	p.is-editor-empty:first-child::before {
+		content: attr(data-placeholder);
+		float: left;
+		height: 0;
+		pointer-events: none;
+		@apply text-muted-foreground;
+	}
+}
+.code-colors {
+	.hljs-comment,
+	.hljs-quote {
+		color: light-dark(#62625d, #b4b4ae);
+	}
+	.hljs-keyword,
+	.hljs-built_in,
+	.hljs-literal {
+		color: light-dark(#6a3fc0, #c4a7ff);
+	}
+	.hljs-string,
+	.hljs-regexp {
+		color: light-dark(#1c6b35, #86d99b);
+	}
+	.hljs-number,
+	.hljs-meta {
+		color: light-dark(#a34300, #ffa566);
+	}
+	.hljs-title,
+	.hljs-attr {
+		color: light-dark(#0a5ea8, #82c0ff);
+	}
+}
