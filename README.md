@@ -1,10 +1,10 @@
 <img src="static/icon-192.png" alt="" width="72">
 
-# mycode
+# normieshack
 
 Strava, tapi untuk latihan coding. Tiap pagi kerjakan satu soal dengan timer, tulis solusinya, dan jaga streak.
 
-![Beranda mycode: streak minggu ini, soal yang sedang dikerjakan, dan feed aktivitas](docs/beranda.png)
+![Beranda normieshack: streak minggu ini, soal yang sedang dikerjakan, dan feed aktivitas](docs/beranda.png)
 
 ## Cara kerjanya
 
@@ -40,8 +40,8 @@ Butuh Node 24, pnpm 11, proyek [Supabase](https://supabase.com/dashboard), dan p
 5. Pasang dan jalankan aplikasinya:
 
 ```bash
-git clone https://github.com/Fth87/mycode.git
-cd mycode
+git clone https://github.com/Fth87/normieshack.git
+cd normieshack
 pnpm install
 cp .env.example .env
 ```
@@ -92,6 +92,6 @@ Setelah mengubah tabel, jalankan `pnpm db:types`.
 - Ilustrasi: [Open Doodles](https://www.opendoodles.com) oleh Pablo Stanley, CC0, warnanya disesuaikan
 - Huruf: [Schibsted Grotesk](https://github.com/schibsted/schibsted-grotesk), lisensi OFL
 - Logo Google pada tombol masuk: dari [panduan merek Google](https://developers.google.com/identity/branding-guidelines)
-- Logo mycode dibuat untuk proyek ini
+- Logo normieshack dibuat untuk proyek ini
 
-mycode tidak berafiliasi dengan Strava, NeetCode, LeetCode, atau Google.
+normieshack tidak berafiliasi dengan Strava, NeetCode, LeetCode, atau Google.

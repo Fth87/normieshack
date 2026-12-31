@@ -7,12 +7,12 @@
 	let { data, form }: PageProps = $props();
 </script>
 
-<svelte:head><title>Masuk ke mycode</title></svelte:head>
+<svelte:head><title>Masuk ke normieshack</title></svelte:head>
 
 <main class="mx-auto grid max-w-5xl items-center gap-x-16 px-4 md:min-h-dvh md:grid-cols-[1fr_26rem]">
 	<img src={lari} alt="" width="964" height="629" class="mx-auto h-40 w-auto py-4 md:h-auto md:w-full" />
 	<div class="panel py-8 sm:py-10">
-		<p class="flex items-center gap-2 text-lg font-bold"><img src={logo} alt="" class="size-8" />mycode</p>
+		<p class="flex items-center gap-2 text-lg font-bold"><img src={logo} alt="" class="size-8" />normieshack</p>
 		<h1 class="mt-6 text-2xl font-bold">Masuk</h1>
 		{#if data.failed || form?.failed}
 			<p class="mt-4 text-destructive" role="alert">Kamu belum masuk. Login Google dibatalkan atau gagal, jadi coba sekali lagi.</p>

@@ -29,7 +29,7 @@
 <a class="sr-only focus:not-sr-only focus:absolute focus:z-30 focus:bg-background focus:p-3" href="#isi">Lewati navigasi</a>
 <header class="border-b bg-background">
 	<div class="mx-auto flex h-14 max-w-6xl items-center gap-8 px-4">
-		<a class="flex items-center gap-2 text-lg font-bold" href="/"><img src={logo} alt="" class="size-7" />mycode</a>
+		<a class="flex items-center gap-2 text-lg font-bold" href="/"><img src={logo} alt="" class="size-7" />normieshack</a>
 		<nav class="hidden h-full gap-6 md:flex" aria-label="Utama">
 			{#each tabs.filter((t) => t.href !== '/rekam') as { href, label, match } (href)}
 				<a {href} aria-current={here(match) ? 'page' : undefined} class="flex items-center border-b-3 border-transparent pt-0.5 hover:text-link aria-[current]:border-primary aria-[current]:font-semibold">{label}</a>
