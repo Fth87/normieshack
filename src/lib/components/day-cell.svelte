@@ -2,7 +2,7 @@
 	import type { Track } from '#lib/catalog/index.js';
 	import TrackIcon from './track-icon.svelte';
 
-	/** Satu hari di kalender streak: ikon jenis soal kalau ada aktivitas, tanggal kalau tidak. */
+	/** One day in the streak calendar: a track icon when there is activity, the date otherwise. */
 	type Props = { day: string; now: string; activity?: { track: Track; done: boolean } };
 	let { day, now, activity }: Props = $props();
 </script>
@@ -18,7 +18,7 @@
 >
 	{#if activity}
 		<TrackIcon track={activity.track} weight={activity.done ? 'fill' : 'bold'} class="size-5" />
-		<span class="sr-only">{Number(day.slice(8))}, {activity.done ? 'selesai' : 'belum selesai'}</span>
+		<span class="sr-only">{Number(day.slice(8))}, {activity.done ? 'finished' : 'not finished'}</span>
 	{:else}
 		{Number(day.slice(8))}
 	{/if}

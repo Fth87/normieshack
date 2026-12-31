@@ -2,7 +2,7 @@
 	import { page } from '$app/state';
 
 	let { name, class: className }: { name: string; class?: string } = $props();
-	// Foto yang gagal dimuat diganti huruf pertama nama.
+	// A photo that fails to load is replaced by the first letter of the name.
 	let broken = $state(false);
 </script>
 

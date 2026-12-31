@@ -1,19 +1,19 @@
-import { algoritma } from './algoritma';
+import { algorithms } from './algorithms';
 import { ml } from './ml';
 import { rag } from './rag';
 import { sql } from './sql';
-import { teori } from './teori';
+import { theory } from './theory';
 
 export const TRACKS = {
-	algoritma: 'Algoritma',
+	algorithms: 'Algorithms',
 	sql: 'SQL',
-	ml: 'Coding ML',
-	rag: 'RAG dan agent',
-	teori: 'Teori interview'
+	ml: 'ML coding',
+	rag: 'RAG and agents',
+	theory: 'Interview theory'
 } as const;
 export type Track = keyof typeof TRACKS;
 
-export const LEVELS = { E: 'Mudah', M: 'Sedang', H: 'Sulit' } as const;
+export const LEVELS = { E: 'Easy', M: 'Medium', H: 'Hard' } as const;
 export type Level = keyof typeof LEVELS;
 export const TARGET_MINUTES: Record<Level, number> = { E: 25, M: 40, H: 60 };
 
@@ -30,6 +30,6 @@ export type Seed = {
 };
 export type Problem = Seed & { track: Track; custom?: boolean };
 
-export const catalog: Problem[] = Object.entries({ algoritma, sql, ml, rag, teori }).flatMap(
+export const catalog: Problem[] = Object.entries({ algorithms, sql, ml, rag, theory }).flatMap(
 	([track, seeds]) => seeds.map((seed) => ({ ...seed, track: track as Track }))
 );

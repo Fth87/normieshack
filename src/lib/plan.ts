@@ -1,6 +1,6 @@
 import type { Problem, Track } from './catalog';
 
-// shortcut: semua tanggal memakai WIB, simpan zona waktu per akun kalau dipakai di luar WIB.
+// shortcut: every date uses Jakarta time, store a time zone per account once someone uses the app elsewhere.
 const ZONE = 'Asia/Jakarta';
 export const today = (now = new Date()) =>
 	new Intl.DateTimeFormat('en-CA', { timeZone: ZONE }).format(now);
@@ -13,19 +13,19 @@ export function addDays(day: string, n: number) {
 
 export const weekday = (day: string) => new Date(`${day}T00:00:00Z`).getUTCDay();
 
-/** Senin di minggu yang sama. */
+/** Monday of the same week. */
 export const monday = (day: string) => addDays(day, -((weekday(day) + 6) % 7));
 
 export const formatMinutes = (minutes: number) =>
-	minutes < 60 ? `${minutes}m` : `${Math.floor(minutes / 60)}j ${minutes % 60}m`;
+	minutes < 60 ? `${minutes}m` : `${Math.floor(minutes / 60)}h ${minutes % 60}m`;
 
 export const formatDay = (day: string, options: Intl.DateTimeFormatOptions = { day: 'numeric', month: 'long', year: 'numeric' }) =>
-	new Intl.DateTimeFormat('id-ID', { ...options, timeZone: 'UTC' }).format(new Date(`${day}T00:00:00Z`));
+	new Intl.DateTimeFormat('en-GB', { ...options, timeZone: 'UTC' }).format(new Date(`${day}T00:00:00Z`));
 
-export const OUTCOMES = { self: 'Bisa sendiri', hint: 'Butuh petunjuk', solution: 'Lihat solusi' } as const;
+export const OUTCOMES = { self: 'Solved on my own', hint: 'Needed a hint', solution: 'Read the solution' } as const;
 export type Outcome = keyof typeof OUTCOMES;
 
-// Pengulangan berjarak makin panjang. Yang bisa sendiri langsung mulai dari 14 hari.
+// Reviews get further apart. Problems solved without help start at 14 days.
 const INTERVALS = [3, 14, 45];
 export const REVIEWS_PER_DAY = 3;
 
@@ -39,7 +39,7 @@ export function nextReview(step: number, remembered: boolean, day: string) {
 	return { step: next, next_review: next < INTERVALS.length ? addDays(day, INTERVALS[next]) : null };
 }
 
-/** Hari berturut-turut. Streak belum putus selama hari ini belum lewat. */
+/** Consecutive days. A streak is not broken until today is over. */
 export function streaks(days: Iterable<string>, now: string) {
 	const active = new Set(days);
 	let current = 0;
@@ -55,10 +55,10 @@ export function streaks(days: Iterable<string>, now: string) {
 	return { current, longest };
 }
 
-// Indeks 0 adalah Minggu.
-export const ROTATION: Track[] = ['teori', 'algoritma', 'sql', 'algoritma', 'ml', 'algoritma', 'rag'];
+// Index 0 is Sunday.
+export const ROTATION: Track[] = ['theory', 'algorithms', 'sql', 'algorithms', 'ml', 'algorithms', 'rag'];
 
-/** Satu soal per hari mulai `from`. Soal sendiri didahulukan di jenisnya. */
+/** One problem per day starting at `from`. Your own problems come first within their track. */
 export function planDays(problems: Problem[], done: Set<string>, from: string, days: number) {
 	const queue = problems
 		.filter((p) => !done.has(p.id))

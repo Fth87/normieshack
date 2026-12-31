@@ -2,42 +2,42 @@
 
 # normieshack
 
-Strava, tapi untuk latihan coding. Tiap pagi kerjakan satu soal dengan timer, tulis solusinya, dan jaga streak.
+Strava, but for coding practice. Solve one problem every morning with a timer, write down the solution, and keep your streak.
 
-![Beranda normieshack: streak minggu ini, soal yang sedang dikerjakan, dan feed aktivitas](docs/beranda.png)
+![normieshack home: this week's streak, the problem in progress, and the activity feed](docs/home.png)
 
-## Cara kerjanya
+## How it works
 
-1. **Pilih soal.** Aplikasi merekomendasikan satu soal tiap hari. Kamu bebas memilih yang lain atau memasukkan soal sendiri.
-2. **Rekam.** Ada dua timer yang durasinya bisa diatur: mencoba sendiri, lalu mempelajari solusi dan menulis ulang kodenya.
-3. **Simpan.** Catat hasil dan ide kuncinya. Hari itu tetap masuk streak walau soalnya belum selesai.
-4. **Ingat lagi.** Soal yang sudah selesai muncul kembali beberapa hari kemudian untuk diingat ulang.
+1. **Pick a problem.** The app recommends one every day. You can choose another or add your own.
+2. **Record.** There are two timers with adjustable durations: attempt it yourself, then study the solution and rewrite the code.
+3. **Save.** Log the result and the key idea. The day counts toward your streak even if you did not finish.
+4. **Recall.** Solved problems come back days later, so you can test whether you still remember them.
 
-| Soal dan editor solusi | Progres dan kalender streak |
+| Problem and solution editor | Progress and streak calendar |
 | --- | --- |
-| ![Halaman soal dengan timer dan editor kode](docs/soal.png) | ![Grafik 12 minggu, kalender streak, dan rekor pribadi](docs/progres.png) |
+| ![Problem page with timer and code editor](docs/problem.png) | ![12-week chart, streak calendar, and personal records](docs/profile.png) |
 
-## Isi soal
+## Problems
 
-Ada 221 soal bawaan untuk persiapan tes kerja AI Engineer.
+The app ships with 221 problems for AI Engineer interview prep.
 
-| Jenis | Jumlah | Sumber |
+| Track | Count | Source |
 | --- | --- | --- |
-| Algoritma | 150 | Daftar NeetCode 150, dengan tautan ke soalnya |
-| SQL | 23 | Dipilih dari LeetCode SQL 50, dengan tautan ke soalnya |
-| Coding ML | 16 | Ditulis untuk aplikasi ini |
-| RAG dan agent | 16 | Ditulis untuk aplikasi ini |
-| Teori interview | 16 | Ditulis untuk aplikasi ini |
+| Algorithms | 150 | The NeetCode 150 list, with links to each problem |
+| SQL | 23 | Picked from LeetCode SQL 50, with links to each problem |
+| ML coding | 16 | Written for this app |
+| RAG and agents | 16 | Written for this app |
+| Interview theory | 16 | Written for this app |
 
-## Menjalankan
+## Running it
 
-Butuh Node 24, pnpm 11, proyek [Supabase](https://supabase.com/dashboard), dan proyek [Google Cloud](https://console.cloud.google.com). Login hanya lewat Google.
+You need Node 24, pnpm 11, a [Supabase](https://supabase.com/dashboard) project, and a [Google Cloud](https://console.cloud.google.com) project. Login is Google only.
 
-1. Jalankan isi `supabase/migrations` di SQL Editor Supabase.
-2. Di [Google Auth Platform](https://console.cloud.google.com/auth/clients), buat OAuth client jenis Web application. Isi Authorized redirect URIs dengan `https://<ref-proyek>.supabase.co/auth/v1/callback`.
-3. Di Supabase, buka Authentication, Sign In / Providers, lalu aktifkan Google dengan Client ID dan Client Secret tadi. Matikan provider Email.
-4. Di Authentication, URL Configuration, isi Site URL dengan `http://localhost:5180` dan tambahkan `http://localhost:5180/auth/confirm` ke Redirect URLs.
-5. Pasang dan jalankan aplikasinya:
+1. Run the files in `supabase/migrations`, in order, in the Supabase SQL Editor.
+2. In [Google Auth Platform](https://console.cloud.google.com/auth/clients), create an OAuth client of type Web application. Set Authorized redirect URIs to `https://<project-ref>.supabase.co/auth/v1/callback`.
+3. In Supabase, open Authentication, Sign In / Providers, and enable Google with that Client ID and Client Secret. Turn off the Email provider.
+4. In Authentication, URL Configuration, set the Site URL to `http://localhost:5180` and add `http://localhost:5180/auth/confirm` to the Redirect URLs.
+5. Install the app:
 
 ```bash
 git clone https://github.com/Fth87/normieshack.git
@@ -46,52 +46,52 @@ pnpm install
 cp .env.example .env
 ```
 
-Isi `.env` dengan URL proyek dan publishable key, lalu:
+Fill in `.env` with the project URL and publishable key, then run:
 
 ```bash
 pnpm dev
 ```
 
-Buka http://localhost:5180. Client Secret hanya disimpan di Supabase, jangan ditaruh di `.env` atau di kode.
+Open http://localhost:5180. The Client Secret belongs in Supabase only, never in `.env` or in the code.
 
-### Supabase lokal
+### Local Supabase
 
-Untuk database di komputer sendiri lewat Docker, tambahkan `http://127.0.0.1:55321/auth/v1/callback` ke Authorized redirect URIs. Lalu buat `supabase/.env`, yang tidak ikut ke git:
+To run the database on your own machine with Docker, add `http://127.0.0.1:55321/auth/v1/callback` to the Authorized redirect URIs. Then create `supabase/.env`, which git ignores:
 
 ```
 SUPABASE_AUTH_EXTERNAL_GOOGLE_CLIENT_ID=
 SUPABASE_AUTH_EXTERNAL_GOOGLE_SECRET=
 ```
 
-Jalankan `pnpm db:start` dan salin `API_URL` serta `PUBLISHABLE_KEY` ke `.env`. `supabase db reset` menghapus semua data.
+Run `pnpm db:start` and copy `API_URL` and `PUBLISHABLE_KEY` into `.env`. Note that `supabase db reset` deletes all data.
 
-Tiap tabel memakai Row Level Security, jadi satu akun hanya bisa membaca dan mengubah datanya sendiri.
+Every table uses Row Level Security, so an account can only read and change its own data.
 
-## Teknologi
+## Tech
 
-SvelteKit 3 dan Svelte 5, Supabase (Postgres dan login Google), Tailwind CSS 4, shadcn-svelte, dan Tiptap.
+SvelteKit 3 and Svelte 5, Supabase (Postgres and Google login), Tailwind CSS 4, shadcn-svelte, and Tiptap.
 
-| Lokasi | Isi |
+| Location | Contents |
 | --- | --- |
-| `src/lib/catalog` | Soal bawaan per jenis |
-| `src/lib/plan.ts` | Urutan harian, streak, dan jadwal pengulangan |
-| `src/lib/timer.ts` | Dua fase timer |
-| `src/routes/(app)` | Beranda, Soal, Rekam, Catatan, Progres, dan Aktivitas |
-| `supabase/migrations` | Tabel dan aturan akses |
+| `src/lib/catalog` | Built-in problems per track |
+| `src/lib/plan.ts` | Daily plan, streaks, and review schedule |
+| `src/lib/timer.ts` | The two timer phases |
+| `src/routes/(app)` | Home, Problems, Record, Notes, Profile, and Activities |
+| `supabase/migrations` | Tables and access rules |
 
 ```bash
 pnpm test
 pnpm check
 ```
 
-Setelah mengubah tabel, jalankan `pnpm db:types`.
+After changing a table, run `pnpm db:types`.
 
-## Aset
+## Assets
 
-- Ikon: [Phosphor Icons](https://phosphoricons.com), lisensi MIT
-- Ilustrasi: [Open Doodles](https://www.opendoodles.com) oleh Pablo Stanley, CC0, warnanya disesuaikan
-- Huruf: [Schibsted Grotesk](https://github.com/schibsted/schibsted-grotesk), lisensi OFL
-- Logo Google pada tombol masuk: dari [panduan merek Google](https://developers.google.com/identity/branding-guidelines)
-- Logo normieshack dibuat untuk proyek ini
+- Icons: [Phosphor Icons](https://phosphoricons.com), MIT license
+- Illustrations: [Open Doodles](https://www.opendoodles.com) by Pablo Stanley, CC0, recolored
+- Typeface: [Schibsted Grotesk](https://github.com/schibsted/schibsted-grotesk), OFL license
+- Google logo on the login button: from the [Google brand guidelines](https://developers.google.com/identity/branding-guidelines)
+- The normieshack logo was made for this project
 
-normieshack tidak berafiliasi dengan Strava, NeetCode, LeetCode, atau Google.
+normieshack is not affiliated with Strava, NeetCode, LeetCode, or Google.

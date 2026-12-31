@@ -1,4 +1,4 @@
--- Soal bawaan ada di src/lib/catalog. problem_id berisi slug soal bawaan atau id custom_problems.
+-- Built-in problems live in src/lib/catalog. problem_id holds a built-in slug or a custom_problems id.
 
 create table public.custom_problems (
   id uuid primary key default gen_random_uuid(),
@@ -12,7 +12,7 @@ create table public.custom_problems (
 );
 create index custom_problems_user_id_idx on public.custom_problems (user_id);
 
--- Hasil terakhir tiap soal yang selesai, beserta jadwal pengulangannya.
+-- Latest result of each solved problem, with its review schedule.
 create table public.attempts (
   user_id uuid not null default auth.uid() references auth.users (id) on delete cascade,
   problem_id text not null check (char_length(problem_id) <= 200),
@@ -25,15 +25,15 @@ create table public.attempts (
   primary key (user_id, problem_id)
 );
 
--- Satu baris per soal per hari. Hari terhitung walau soalnya belum selesai.
+-- One row per problem per day. The day counts even when the problem is not finished.
 create table public.activities (
   user_id uuid not null default auth.uid() references auth.users (id) on delete cascade,
   day date not null,
   problem_id text not null check (char_length(problem_id) <= 200),
-  -- Waktu mencoba sendiri, lalu waktu mempelajari dan menulis ulang solusi.
+  -- Time spent attempting, then time spent studying and rewriting the solution.
   minutes smallint check (minutes between 1 and 999),
   study_minutes smallint check (study_minutes between 1 and 999),
-  -- Kosong berarti belum selesai hari itu.
+  -- Null means not finished that day.
   outcome text check (outcome in ('self', 'hint', 'solution')),
   created_at timestamptz not null default now(),
   primary key (user_id, day, problem_id)
@@ -42,7 +42,7 @@ create table public.activities (
 create table public.notes (
   id uuid primary key default gen_random_uuid(),
   user_id uuid not null default auth.uid() references auth.users (id) on delete cascade,
-  -- Terisi berarti catatan ini adalah solusi soal itu, satu per soal.
+  -- When set, this note is the solution to that problem, one per problem.
   problem_id text check (char_length(problem_id) <= 200),
   title text not null default '' check (char_length(title) <= 300),
   content jsonb not null,

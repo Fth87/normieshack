@@ -20,7 +20,7 @@ export const load: PageServerLoad = async ({ locals: { supabase } }) => {
 		.slice(0, Math.max(0, REVIEWS_PER_DAY - reviewedToday))
 		.map((a) => ({ problem: byId.get(a.problem_id)!, keyIdea: a.key_idea }));
 
-	// Yang sudah dimulai ada di "Belum selesai", jadi tidak direkomendasikan lagi.
+	// Started problems are listed under "Not finished", so they are not recommended again.
 	const skip = new Set([...solved, ...unfinished.map((p) => p.id)]);
 	const active = todayIds.length > 0;
 	const week = Array.from({ length: 7 }, (_, i) => addDays(monday(now), i));
@@ -40,7 +40,7 @@ export const load: PageServerLoad = async ({ locals: { supabase } }) => {
 };
 
 export const actions: Actions = {
-	ingat: async ({ request, locals: { supabase, userId } }) => {
+	review: async ({ request, locals: { supabase, userId } }) => {
 		const data = await request.formData();
 		const id = String(data.get('id'));
 		const now = today();
@@ -48,9 +48,9 @@ export const actions: Actions = {
 		if (attempt.reviewed_on.includes(now)) return;
 		const { error } = await supabase
 			.from('attempts')
-			.update({ ...nextReview(attempt.step, data.get('hasil') === 'ingat', now), reviewed_on: [...attempt.reviewed_on, now] })
+			.update({ ...nextReview(attempt.step, data.get('result') === 'remembered', now), reviewed_on: [...attempt.reviewed_on, now] })
 			.eq('user_id', userId!)
 			.eq('problem_id', id);
-		if (error) return fail(503, { message: 'Jawabanmu belum tersimpan. Tekan sekali lagi.' });
+		if (error) return fail(503, { message: "Your answer wasn't saved. Press it again." });
 	}
 };

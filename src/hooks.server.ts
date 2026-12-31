@@ -12,26 +12,26 @@ export const handle: Handle = async ({ event, resolve }) => {
 				for (const { name, value, options } of cookies) {
 					event.cookies.set(name, value, { ...options, path: '/' });
 				}
-				// setHeaders menolak header yang sama dua kali dalam satu permintaan.
+				// setHeaders rejects the same header twice in one request.
 				if (!headersSent) event.setHeaders(headers);
 				headersSent = true;
 			}
 		}
 	});
 
-	// getClaims memverifikasi JWT, getSession tidak.
+	// getClaims verifies the JWT, getSession does not.
 	const { data } = await event.locals.supabase.auth.getClaims();
 	event.locals.userId = data?.claims.sub ?? null;
-	// Nama dan foto dari Google. Hanya untuk ditampilkan, karena user_metadata bisa diubah pemilik akun.
+	// Name and photo from Google. For display only, because account owners can edit user_metadata.
 	const { full_name, avatar_url } = data?.claims.user_metadata ?? {};
 	const email = data?.claims.email ?? '';
 	event.locals.profile = { name: full_name || email.split('@')[0], email, photo: avatar_url };
 
 	const { pathname } = event.url;
-	const open = pathname === '/masuk' || pathname.startsWith('/auth/');
+	const open = pathname === '/login' || pathname.startsWith('/auth/');
 	if (!event.locals.userId && !open) {
-		if (pathname.startsWith('/api/')) return new Response('Belum masuk', { status: 401 });
-		redirect(303, '/masuk');
+		if (pathname.startsWith('/api/')) return new Response('Not logged in', { status: 401 });
+		redirect(303, '/login');
 	}
 
 	return resolve(event, {

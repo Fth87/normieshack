@@ -21,7 +21,7 @@
 	type Note = { id: string; title: string; content: unknown; updated_at: string };
 	type Props = {
 		note?: Note;
-		/** Terisi berarti catatan ini adalah solusi soal itu, dan judulnya tetap. */
+		/** When set, this note is the solution to that problem and its title is fixed. */
 		problem?: { id: string; title: string };
 		placeholder: string;
 		label: string;
@@ -30,7 +30,7 @@
 	};
 	let { note, problem, placeholder, label, oncreate, onsaved }: Props = $props();
 
-	// Editor memegang isinya sendiri setelah dibuka. Halaman memakai {#key} untuk berganti catatan.
+	// The editor owns its content once opened. Pages use {#key} to switch notes.
 	const initial = untrack(() => note);
 	let id = initial?.id;
 	let updatedAt = initial?.updated_at;
@@ -46,11 +46,11 @@
 	let status = $state<'idle' | 'dirty' | 'saving' | 'saved' | 'error' | 'conflict'>(initial ? 'saved' : 'idle');
 	const messages = {
 		idle: '',
-		dirty: 'Belum tersimpan',
-		saving: 'Menyimpan…',
-		saved: 'Tersimpan',
-		error: 'Gagal menyimpan, dicoba lagi otomatis',
-		conflict: 'Catatan ini diubah di tab atau perangkat lain. Salin tulisanmu, lalu muat ulang.'
+		dirty: 'Not saved yet',
+		saving: 'Saving…',
+		saved: 'Saved',
+		error: "Couldn't save, retrying automatically",
+		conflict: 'This note was changed in another tab or device. Copy your text, then reload.'
 	};
 	let dirty = false;
 	let timer: ReturnType<typeof setTimeout> | undefined;
@@ -77,7 +77,7 @@
 		dirty = false;
 		status = 'saving';
 		try {
-			const response = await fetch('/api/catatan', {
+			const response = await fetch('/api/notes', {
 				method: 'PUT',
 				headers: { 'content-type': 'application/json' },
 				body: JSON.stringify({
@@ -115,13 +115,13 @@
 		navigation.cancel();
 		if (navigation.willUnload || !navigation.to) return;
 		await save();
-		if (!dirty || confirm('Tulisanmu belum tersimpan. Tinggalkan halaman ini?')) {
+		if (!dirty || confirm("Your changes aren't saved. Leave this page?")) {
 			dirty = false;
 			await goto(navigation.to.url);
 		}
 	});
 
-	/** Baris baru di blok kode mengikuti indentasi baris sebelumnya. */
+	/** A new line in a code block keeps the indentation of the line above. */
 	const CodeBlock = CodeBlockLowlight.extend({
 		addKeyboardShortcuts() {
 			const inherited = this.parent?.() ?? {};
@@ -179,17 +179,17 @@
 
 	const run = () => editor!.chain().focus();
 	const inline = [
-		{ label: 'Tebal', icon: Bold, active: () => editor!.isActive('bold'), act: () => run().toggleBold().run() },
-		{ label: 'Miring', icon: Italic, active: () => editor!.isActive('italic'), act: () => run().toggleItalic().run() },
-		{ label: 'Kode dalam baris', icon: Code, active: () => editor!.isActive('code'), act: () => run().toggleCode().run() }
+		{ label: 'Bold', icon: Bold, active: () => editor!.isActive('bold'), act: () => run().toggleBold().run() },
+		{ label: 'Italic', icon: Italic, active: () => editor!.isActive('italic'), act: () => run().toggleItalic().run() },
+		{ label: 'Inline code', icon: Code, active: () => editor!.isActive('code'), act: () => run().toggleCode().run() }
 	];
 	const blocks = [
-		{ label: 'Judul besar', icon: Heading2, active: () => editor!.isActive('heading', { level: 2 }), act: () => run().toggleHeading({ level: 2 }).run() },
-		{ label: 'Judul kecil', icon: Heading3, active: () => editor!.isActive('heading', { level: 3 }), act: () => run().toggleHeading({ level: 3 }).run() },
-		{ label: 'Daftar', icon: List, active: () => editor!.isActive('bulletList'), act: () => run().toggleBulletList().run() },
-		{ label: 'Daftar bernomor', icon: ListOrdered, active: () => editor!.isActive('orderedList'), act: () => run().toggleOrderedList().run() },
-		{ label: 'Kutipan', icon: Quote, active: () => editor!.isActive('blockquote'), act: () => run().toggleBlockquote().run() },
-		{ label: 'Blok kode', icon: SquareCode, active: () => editor!.isActive('codeBlock'), act: () => run().toggleCodeBlock().run() }
+		{ label: 'Large heading', icon: Heading2, active: () => editor!.isActive('heading', { level: 2 }), act: () => run().toggleHeading({ level: 2 }).run() },
+		{ label: 'Small heading', icon: Heading3, active: () => editor!.isActive('heading', { level: 3 }), act: () => run().toggleHeading({ level: 3 }).run() },
+		{ label: 'Bulleted list', icon: List, active: () => editor!.isActive('bulletList'), act: () => run().toggleBulletList().run() },
+		{ label: 'Numbered list', icon: ListOrdered, active: () => editor!.isActive('orderedList'), act: () => run().toggleOrderedList().run() },
+		{ label: 'Quote', icon: Quote, active: () => editor!.isActive('blockquote'), act: () => run().toggleBlockquote().run() },
+		{ label: 'Code block', icon: SquareCode, active: () => editor!.isActive('codeBlock'), act: () => run().toggleCodeBlock().run() }
 	];
 
 	function openLink() {
@@ -237,7 +237,7 @@
 
 <div>
 	<div class="sticky top-0 z-10 flex min-h-12 flex-wrap items-center justify-between gap-x-4 border-b bg-background py-1">
-		<div class="-ml-2 flex" role="toolbar" aria-label="Format paragraf">
+		<div class="-ml-2 flex" role="toolbar" aria-label="Paragraph format">
 			{#each blocks as item (item.label)}{@render tool(item, false)}{/each}
 		</div>
 		<p class={['text-sm', status === 'error' || status === 'conflict' ? 'text-destructive' : 'text-muted-foreground']} role="status">
@@ -250,14 +250,14 @@
 			class="mt-8 field-sizing-content w-full resize-none text-4xl leading-tight font-bold outline-none placeholder:text-muted-foreground"
 			rows="1"
 			maxlength="300"
-			placeholder="Judul"
-			aria-label="Judul catatan"
+			placeholder="Title"
+			aria-label="Note title"
 			bind:value={title}
 			oninput={changed}
 			onkeydown={(event) => {
 				if (event.key !== 'Enter') return;
 				event.preventDefault();
-				// commands.focus menunggu satu frame, jadi huruf pertama bisa masuk ke judul.
+				// commands.focus waits a frame, so the first letter could end up in the title.
 				editor?.view.focus();
 			}}
 		></textarea>
@@ -270,14 +270,14 @@
 		class="z-20 flex items-center rounded-lg bg-foreground p-1 text-background"
 		style="visibility: hidden; position: absolute"
 		role="toolbar"
-		aria-label="Format teks"
+		aria-label="Text format"
 	>
 		{#if linking}
 			<form class="flex items-center gap-1" onsubmit={applyLink}>
 				<input
 					class="h-9 w-56 bg-transparent px-2 text-sm outline-none placeholder:text-background/70"
-					aria-label="Alamat tautan"
-					placeholder="Tempel alamat tautan"
+					aria-label="Link address"
+					placeholder="Paste a link"
 					bind:value={href}
 					{@attach focusOnMount}
 					onkeydown={(event) => {
@@ -287,11 +287,11 @@
 						}
 					}}
 				/>
-				<button class="h-9 rounded-md px-3 text-sm font-medium hover:bg-white/15">Pasang</button>
+				<button class="h-9 rounded-md px-3 text-sm font-medium hover:bg-white/15">Apply</button>
 			</form>
 		{:else}
 			{#each inline as item (item.label)}{@render tool(item, true)}{/each}
-			{@render tool({ label: 'Tautan', icon: Link, active: () => editor!.isActive('link'), act: openLink as () => boolean & void }, true)}
+			{@render tool({ label: 'Link', icon: Link, active: () => editor!.isActive('link'), act: openLink as () => boolean & void }, true)}
 		{/if}
 	</div>
 </div>

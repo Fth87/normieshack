@@ -19,7 +19,7 @@ export default defineConfig({
 			adapter: adapter()
 		})
 	],
-	// Port 5173 sering dipakai proyek lain. Alamat ini juga terdaftar di supabase/config.jsonc.
+	// Port 5173 is often taken by other projects. This address is also listed in supabase/config.jsonc.
 	server: { port: 5180, strictPort: true },
 	test: {
 		expect: { requireAssertions: true },

@@ -4,7 +4,7 @@
   // https://supabase.com/docs/guides/local-development/cli/config
   // A string used to distinguish different Supabase projects on the same host. Defaults to the
   // working directory name when running `supabase init`.
-  // Tetap "mycode": mengganti ini membuat database lokal baru yang kosong.
+  // Keep "mycode": changing this creates a new, empty local database.
   "project_id": "mycode",
 
   "api": {
@@ -387,7 +387,7 @@
     // `discord`, `facebook`, `github`, `gitlab`, `google`, `keycloak`, `linkedin_oidc`, `notion`, `twitch`,
     // `twitter`, `x`, `slack_oidc`, `spotify`, `workos`, `zoom`.
     "external": {
-      // Login aplikasi hanya lewat Google. ID dan secret dibaca dari supabase/.env yang tidak ikut ke git.
+      // The app only offers Google login. The id and secret come from supabase/.env, which stays out of git.
       "google": {
         "enabled": true,
         "client_id": "env(SUPABASE_AUTH_EXTERNAL_GOOGLE_CLIENT_ID)",

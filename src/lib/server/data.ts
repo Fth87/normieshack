@@ -3,11 +3,11 @@ import { catalog, LEVELS, TRACKS, type Level, type Problem, type Track } from '#
 
 type Client = App.Locals['supabase'];
 
-/** Ambil data atau tampilkan halaman gagal, supaya data kosong tidak pernah berarti "gagal dimuat". */
+/** Return the data or show the error page, so empty data never means "failed to load". */
 export function must<T>(result: { data: T; error: { message: string } | null }): NonNullable<T> {
 	if (result.error || result.data === null) {
 		console.error(result.error);
-		error(503, 'Data tidak bisa dimuat dari Supabase.');
+		error(503, 'Your data could not be loaded from Supabase.');
 	}
 	return result.data as NonNullable<T>;
 }
@@ -30,13 +30,13 @@ export async function getProblems(supabase: Client): Promise<Problem[]> {
 
 export async function getProblem(supabase: Client, id: string): Promise<Problem> {
 	const problem = (await getProblems(supabase)).find((p) => p.id === id);
-	if (!problem) error(404, 'Soal ini tidak ada.');
+	if (!problem) error(404, 'This problem does not exist.');
 	return problem;
 }
 
 export const getAttempts = async (supabase: Client) => must(await supabase.from('attempts').select('*').order('solved_on'));
 
-// shortcut: Supabase membatasi 1.000 baris per permintaan, tambah halaman kalau riwayat melewati sekitar 3 tahun.
+// shortcut: Supabase caps a request at 1,000 rows, add paging once the history passes about 3 years.
 export const getActivities = async (supabase: Client) =>
 	must(await supabase.from('activities').select('day, problem_id, minutes, study_minutes, outcome, created_at').order('day', { ascending: false }).order('created_at', { ascending: false }));
 
@@ -44,12 +44,12 @@ export function parseProblem(data: FormData) {
 	const text = (name: string) => String(data.get(name) ?? '').trim();
 	const values = { title: text('title'), track: text('track'), level: text('level'), url: text('url'), prompt: text('prompt') };
 	const errors: { title?: string; url?: string; prompt?: string } = {};
-	if (!values.title) errors.title = 'Isi judul soalnya.';
-	else if (values.title.length > 200) errors.title = 'Judul maksimal 200 huruf.';
+	if (!values.title) errors.title = 'Enter a title.';
+	else if (values.title.length > 200) errors.title = 'The title can have at most 200 characters.';
 	if (values.url && !(URL.canParse(values.url) && /^https?:\/\//.test(values.url) && values.url.length <= 2000))
-		errors.url = 'Tautan harus diawali http:// atau https://.';
-	if (values.prompt.length > 20000) errors.prompt = 'Isi soal maksimal 20.000 huruf.';
-	if (!Object.hasOwn(TRACKS, values.track) || !Object.hasOwn(LEVELS, values.level)) error(400, 'Jenis atau tingkat tidak dikenal.');
+		errors.url = 'The link must start with http:// or https://.';
+	if (values.prompt.length > 20000) errors.prompt = 'The description can have at most 20,000 characters.';
+	if (!Object.hasOwn(TRACKS, values.track) || !Object.hasOwn(LEVELS, values.level)) error(400, 'Unknown track or level.');
 	return { values, errors, row: { ...values, url: values.url || null }, valid: Object.keys(errors).length === 0 };
 }
 
@@ -61,7 +61,7 @@ const firstCode = (node: DocNode): string | undefined =>
 
 type Activity = Awaited<ReturnType<typeof getActivities>>[number];
 
-/** Lengkapi aktivitas dengan soal dan cuplikan solusinya untuk kartu di feed. */
+/** Add the problem and a solution excerpt to each activity for the feed cards. */
 export async function buildFeed(supabase: Client, problems: Problem[], activities: Activity[]) {
 	const byId = new Map(problems.map((p) => [p.id, p]));
 	const shown = activities.filter((a) => byId.has(a.problem_id));
@@ -77,9 +77,9 @@ export async function buildFeed(supabase: Client, problems: Problem[], activitie
 }
 export type FeedItem = Awaited<ReturnType<typeof buildFeed>>[number];
 
-/** Isi satu lingkaran di kalender: soal yang selesai didahulukan. */
+/** Content of one calendar circle: finished problems come first. */
 export function dayActivity(activities: Activity[], byId: Map<string, Problem>, day: string) {
 	const list = activities.filter((a) => a.day === day);
 	const main = list.find((a) => a.outcome) ?? list.at(0);
-	return main && { track: byId.get(main.problem_id)?.track ?? ('algoritma' as Track), done: !!main.outcome };
+	return main && { track: byId.get(main.problem_id)?.track ?? ('algorithms' as Track), done: !!main.outcome };
 }

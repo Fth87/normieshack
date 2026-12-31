@@ -8,9 +8,9 @@
 	import type { Track } from '#lib/catalog/index.js';
 
 	let { track, weight = 'regular', class: className }: { track: Track; weight?: IconWeight; class?: string } = $props();
-	const icons = { algoritma: Workflow, sql: Database, ml: Sigma, rag: FileSearch, teori: MessagesSquare };
+	const icons = { algorithms: Workflow, sql: Database, ml: Sigma, rag: FileSearch, theory: MessagesSquare };
 	const Icon = $derived(icons[track]);
 </script>
 
-<!-- Sigma versi fill berupa kotak, jadi pakai bold. -->
+<!-- The filled Sigma is a box, so use bold. -->
 <Icon weight={track === 'ml' && weight === 'fill' ? 'bold' : weight} class={className} aria-hidden="true" />

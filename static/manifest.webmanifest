@@ -1,7 +1,7 @@
 {
 	"name": "normieshack",
 	"short_name": "normieshack",
-	"lang": "id",
+	"lang": "en",
 	"start_url": "/",
 	"display": "standalone",
 	"background_color": "#ffffff",

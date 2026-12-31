@@ -1,6 +1,6 @@
 @import 'tailwindcss';
 
-/* Dipakai komponen shadcn: bits-ui menulis data-state, bukan data-checked. */
+/* Used by the shadcn components: bits-ui writes data-state, not data-checked. */
 @custom-variant data-checked (&:where([data-state='checked']));
 
 :root {
@@ -13,10 +13,10 @@
 	--card-foreground: var(--foreground);
 	--popover: var(--background);
 	--popover-foreground: var(--foreground);
-	/* Teks putih di atas oranye ini hanya lolos kontras kalau besar dan tebal, lihat varian default Button. */
+	/* White text on this orange only passes contrast when large and bold, see the default Button variant. */
 	--primary: #fc5200;
 	--primary-foreground: #fff;
-	/* Oranye untuk teks kecil. */
+	/* Orange for small text. */
 	--link: light-dark(#c23a00, #ff7133);
 	--secondary: light-dark(#ecece9, #333330);
 	--secondary-foreground: var(--foreground);
@@ -79,23 +79,23 @@
 	@apply font-semibold text-link hover:underline hover:underline-offset-4;
 }
 
-/* Panel putih di atas latar abu, menempel ke tepi layar di HP. */
+/* White panel on a gray page, edge to edge on phones. */
 @utility panel {
 	@apply -mx-4 min-w-0 bg-background px-4 py-5 sm:mx-0 sm:rounded-lg sm:border sm:px-6;
 }
 
-/* Menempel di bawah tombol profil. Browser tanpa anchor positioning memakai pojok kanan atas. */
+/* Sits below the profile button. Browsers without anchor positioning use the top right corner. */
 .profile-menu {
 	inset: 3.75rem 1rem auto auto;
 
 	@supports (top: anchor(bottom)) {
-		position-anchor: --profil;
+		position-anchor: --profile;
 		top: calc(anchor(bottom) + 0.25rem);
 		right: anchor(right);
 	}
 }
 
-/* Isi editor */
+/* Editor content */
 .prose-note {
 	@apply text-lg leading-[1.65] outline-none;
 

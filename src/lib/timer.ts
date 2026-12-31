@@ -1,5 +1,5 @@
-// Timer disimpan di browser, jadi tetap berjalan saat halaman ditutup atau dimuat ulang.
-export const PHASES = { try: 'Coba sendiri', study: 'Pelajari solusi' } as const;
+// The timer lives in the browser, so it keeps running when the page is closed or reloaded.
+export const PHASES = { try: 'Attempt', study: 'Study solution' } as const;
 export type Phase = keyof typeof PHASES;
 export type Timer = { phase: Phase; startedAt: number | null; elapsed: Record<Phase, number> };
 export type Targets = Record<Phase, number>;
@@ -7,7 +7,7 @@ export type Targets = Record<Phase, number>;
 export const spent = (timer: Timer, phase: Phase, now = Date.now()) =>
 	timer.elapsed[phase] + (timer.phase === phase && timer.startedAt ? now - timer.startedAt : 0);
 
-/** Pindahkan waktu berjalan ke `elapsed`, lalu lanjut atau berhenti di tahap yang diminta. */
+/** Move the running time into `elapsed`, then continue or stop in the requested phase. */
 export const settle = (timer: Timer, phase: Phase, running: boolean, now = Date.now()): Timer => ({
 	phase,
 	startedAt: running ? now : null,
@@ -20,7 +20,7 @@ function read(key: string) {
 	try {
 		return JSON.parse(localStorage.getItem(key) ?? 'null');
 	} catch {
-		// Penyimpanan diblokir: timer tetap jalan selama halaman terbuka.
+		// Storage is blocked: the timer still runs while the page is open.
 		return null;
 	}
 }
@@ -29,13 +29,13 @@ function write(key: string, value: unknown) {
 		if (value === null) localStorage.removeItem(key);
 		else localStorage.setItem(key, JSON.stringify(value));
 	} catch {
-		// Lihat read.
+		// See read.
 	}
 }
 
 export const readTimer = (id: string): Timer => read(`timer:${id}`) ?? { phase: 'try', startedAt: null, elapsed: { try: 0, study: 0 } };
 export const writeTimer = (id: string, timer: Timer | null) => write(`timer:${id}`, timer);
 
-// shortcut: durasi berlaku per browser, pindahkan ke Supabase kalau ingin sama di HP dan laptop.
+// shortcut: durations are per browser, move them to Supabase to share them between phone and laptop.
 export const readTargets = (fallback: Targets): Targets => ({ ...fallback, ...read('targets') });
 export const writeTargets = (targets: Targets) => write('targets', targets);

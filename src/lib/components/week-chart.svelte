@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { addDays, formatDay, formatMinutes } from '#lib/plan.js';
 
-	/** Grafik area 12 minggu. Sentuh, arahkan, atau pindah fokus untuk melihat satu minggu. */
+	/** Area chart of 12 weeks. Tap, hover, or move focus to see a single week. */
 	type Week = { start: string; minutes: number; count: number };
 	let { weeks }: { weeks: Week[] } = $props();
 	let picked = $state<number>();
@@ -15,7 +15,7 @@
 	const line = $derived(weeks.map((w, i) => `${x(i)},${y(w.minutes)}`).join(' '));
 	const range = (start: string) => {
 		const short: Intl.DateTimeFormatOptions = { day: 'numeric', month: 'short' };
-		return `${formatDay(start, short)} sampai ${formatDay(addDays(start, 6), short)}`;
+		return `${formatDay(start, short)} to ${formatDay(addDays(start, 6), short)}`;
 	};
 	const month = (i: number) => {
 		const name = formatDay(weeks[i].start, { month: 'short' });
@@ -24,14 +24,14 @@
 </script>
 
 <div aria-live="polite">
-	<p class="font-semibold">{index === weeks.length - 1 ? 'Minggu ini' : range(week.start)}</p>
+	<p class="font-semibold">{index === weeks.length - 1 ? 'This week' : range(week.start)}</p>
 	<dl class="mt-2 flex gap-10">
-		<div><dt class="text-xs text-muted-foreground">Waktu</dt><dd class="text-2xl font-semibold">{formatMinutes(week.minutes)}</dd></div>
-		<div><dt class="text-xs text-muted-foreground">Aktivitas</dt><dd class="text-2xl font-semibold">{week.count}</dd></div>
+		<div><dt class="text-xs text-muted-foreground">Time</dt><dd class="text-2xl font-semibold">{formatMinutes(week.minutes)}</dd></div>
+		<div><dt class="text-xs text-muted-foreground">Activities</dt><dd class="text-2xl font-semibold">{week.count}</dd></div>
 	</dl>
 </div>
 
-<p class="mt-6 text-sm text-muted-foreground">12 minggu terakhir</p>
+<p class="mt-6 text-sm text-muted-foreground">Last 12 weeks</p>
 <div class="mt-2 grid grid-cols-[1fr_3rem]">
 	<div class="relative" style:height="{H}px">
 		<svg class="absolute inset-0 size-full" viewBox="0 0 100 {H}" preserveAspectRatio="none" aria-hidden="true">
@@ -53,7 +53,7 @@
 				class="absolute inset-y-0"
 				style:left="{(i / weeks.length) * 100}%"
 				style:width="{100 / weeks.length}%"
-				aria-label="{range(w.start)}: {formatMinutes(w.minutes)}, {w.count} aktivitas"
+				aria-label="{range(w.start)}: {formatMinutes(w.minutes)}, activities: {w.count}"
 				aria-pressed={i === index}
 				onpointerenter={() => (picked = i)}
 				onfocus={() => (picked = i)}

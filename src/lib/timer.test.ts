@@ -1,7 +1,7 @@
 import { expect, it } from 'vitest';
 import { settle, spent, toMinutes, type Timer } from './timer';
 
-it('memisahkan waktu coba sendiri dan pelajari solusi', () => {
+it('keeps attempt and study time apart', () => {
 	const idle: Timer = { phase: 'try', startedAt: null, elapsed: { try: 0, study: 0 } };
 	const trying = settle(idle, 'try', true, 1000);
 	const studying = settle(trying, 'study', true, 61000);

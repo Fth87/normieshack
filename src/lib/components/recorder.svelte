@@ -22,8 +22,8 @@
 	const used = $derived(timer.elapsed.try + timer.elapsed.study > 0 || running);
 	const message = $derived(
 		over
-			? timer.phase === 'try' ? 'Waktu habis. Pindah ke Pelajari solusi kalau mentok.' : 'Waktu belajar habis. Simpan, lalu istirahat.'
-			: `${running ? 'Merekam' : used ? 'Dijeda' : 'Siap'}, sisa ${Math.ceil((limit - shown) / 60000)} menit`
+			? timer.phase === 'try' ? "Time's up. Switch to Study solution if you're stuck." : "Study time's up. Save it, then take a break."
+			: `${running ? 'Recording' : used ? 'Paused' : 'Ready'}, ${Math.ceil((limit - shown) / 60000)} min left`
 	);
 	const pad = (n: number) => String(n).padStart(2, '0');
 	const clock = $derived.by(() => {
@@ -46,7 +46,7 @@
 		};
 	});
 
-	/** Terdengar walau kamu sedang di tab LeetCode. */
+	/** Audible even while you are in the LeetCode tab. */
 	function beep() {
 		if (!audio) return;
 		for (const delay of [0, 0.35, 0.7]) {
@@ -74,7 +74,7 @@
 	const pause = () => set(timer.phase, false);
 	function finish() {
 		pause();
-		goto(`/soal/${id}/simpan`);
+		goto(`/problems/${id}/save`);
 	}
 	function saveTargets(event: SubmitEvent) {
 		event.preventDefault();
@@ -92,18 +92,18 @@
 	</button>
 {/snippet}
 
-<section class="fixed inset-x-0 bottom-0 z-20 bg-[light-dark(#1d1d1b,#2b2b28)] text-white [--ring:#fff]" aria-label="Rekam latihan">
+<section class="fixed inset-x-0 bottom-0 z-20 bg-[light-dark(#1d1d1b,#2b2b28)] text-white [--ring:#fff]" aria-label="Record practice">
 	<div class="h-1 bg-white/15" aria-hidden="true"><div class="h-full bg-primary" style:width="{Math.min(100, (shown / limit) * 100)}%"></div></div>
 	<div class="mx-auto max-w-6xl px-4 pt-2 pb-3">
 		{#if settings}
 			<form class="flex flex-wrap items-end gap-x-4 gap-y-3 border-b border-white/15 pt-1 pb-4" onsubmit={saveTargets}>
 				{#each phases as phase (phase)}
 					<label class="text-sm">
-						{PHASES[phase]} (menit)
+						{PHASES[phase]} (minutes)
 						<input class="mt-1 block h-11 w-32 rounded-md border border-[#8f8f88] bg-transparent px-3 text-base" type="number" inputmode="numeric" min="1" max="600" required bind:value={targets[phase]} />
 					</label>
 				{/each}
-				<button class="h-11 rounded-md bg-white px-5 font-semibold text-[#1f1f1d] hover:bg-[#e0e0db]">Simpan durasi</button>
+				<button class="h-11 rounded-md bg-white px-5 font-semibold text-[#1f1f1d] hover:bg-[#e0e0db]">Save durations</button>
 			</form>
 		{/if}
 		<div class="flex items-center gap-1 pt-1">
@@ -117,7 +117,7 @@
 					{PHASES[phase]}
 				</button>
 			{/each}
-			<button type="button" class="ml-auto grid size-10 place-items-center rounded-md hover:bg-white/10" aria-label="Atur durasi" title="Atur durasi" aria-expanded={settings} onclick={() => (settings = !settings)}>
+			<button type="button" class="ml-auto grid size-10 place-items-center rounded-md hover:bg-white/10" aria-label="Set durations" title="Set durations" aria-expanded={settings} onclick={() => (settings = !settings)}>
 				<Settings class="size-5" aria-hidden="true" />
 			</button>
 		</div>
@@ -128,11 +128,11 @@
 			</div>
 			<div class="flex gap-5">
 				{#if running}
-					{@render round('Jeda', Pause, pause, true)}
+					{@render round('Pause', Pause, pause, true)}
 				{:else}
-					{@render round(used ? 'Lanjut' : 'Mulai', Play, start, true)}
+					{@render round(used ? 'Resume' : 'Start', Play, start, true)}
 				{/if}
-				{#if used}{@render round('Selesai', Square, finish, false)}{/if}
+				{#if used}{@render round('Finish', Square, finish, false)}{/if}
 			</div>
 		</div>
 	</div>
