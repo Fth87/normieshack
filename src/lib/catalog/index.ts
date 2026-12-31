@@ -30,6 +30,7 @@ export type Seed = {
 };
 export type Problem = Seed & { track: Track; custom?: boolean };
 
-export const catalog: Problem[] = Object.entries({ algorithms, sql, ml, rag, theory }).flatMap(
-	([track, seeds]) => seeds.map((seed) => ({ ...seed, track: track as Track }))
-);
+// Easy first, so the daily pick stays Easy until a track runs out of them.
+export const catalog: Problem[] = Object.entries({ algorithms, sql, ml, rag, theory })
+	.flatMap(([track, seeds]) => seeds.map((seed) => ({ ...seed, track: track as Track })))
+	.sort((a, b) => 'EMH'.indexOf(a.level) - 'EMH'.indexOf(b.level));

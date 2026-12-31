@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { catalog, type Problem } from './catalog';
-import { addDays, firstReview, nextReview, planDays, streaks, today } from './plan';
+import { addDays, firstReview, nextReview, planDays, ROTATION, streaks, today, weekday } from './plan';
 
 describe('dates', () => {
 	it('uses Jakarta time, not UTC', () => {
@@ -50,6 +50,11 @@ describe('daily plan', () => {
 		const sql = catalog.filter((p) => p.track === 'sql');
 		expect(planDays(sql, new Set(), '2027-01-01', 1)[0].problem.track).toBe('sql');
 		expect(planDays(catalog, new Set(catalog.map((p) => p.id)), '2027-01-01', 7)).toEqual([]);
+	});
+	it('has a new Easy problem in the right track for all 365 days of 2027', () => {
+		const plan = planDays(catalog, new Set(), '2027-01-01', 365);
+		expect(new Set(plan.map((p) => p.problem.id)).size).toBe(365);
+		expect(plan.filter((p) => p.problem.level !== 'E' || p.problem.track !== ROTATION[weekday(p.day)])).toEqual([]);
 	});
 	it('has unique ids across the catalog', () => {
 		expect(new Set(catalog.map((p) => p.id)).size).toBe(catalog.length);

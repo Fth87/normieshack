@@ -12,7 +12,7 @@
 	let { data, form }: PageProps = $props();
 	const problem = $derived(data.problem);
 	const site = $derived(problem.url ? new URL(problem.url).hostname.replace(/^www\./, '') : '');
-	const siteName = $derived({ 'leetcode.com': 'LeetCode', 'neetcode.io': 'NeetCode' }[site] ?? site);
+	const siteName = $derived({ 'leetcode.com': 'LeetCode', 'neetcode.io': 'NeetCode', 'deep-ml.com': 'Deep-ML' }[site] ?? site);
 	let startForm: HTMLFormElement;
 	let recorder = $state<Recorder>();
 
@@ -54,7 +54,7 @@
 		</div>
 
 		<aside class="grid gap-3 sm:gap-5">
-			{#if problem.hint}
+			{#if problem.hint || problem.topic}
 				<section class="panel" aria-labelledby="stuck">
 					<h2 id="stuck" class="font-bold">If you're stuck</h2>
 					{#if problem.topic}
@@ -63,10 +63,12 @@
 							<p class="pb-2">{problem.topic}</p>
 						</details>
 					{/if}
-					<details>
-						<summary class="cursor-pointer py-1.5">Hint</summary>
-						<p class="pb-2">{problem.hint}</p>
-					</details>
+					{#if problem.hint}
+						<details>
+							<summary class="cursor-pointer py-1.5">Hint</summary>
+							<p class="pb-2">{problem.hint}</p>
+						</details>
+					{/if}
 					{#if problem.video}
 						<details>
 							<summary class="cursor-pointer py-1.5">Solution video</summary>

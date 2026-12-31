@@ -1,6 +1,6 @@
 import type { Seed } from './index';
 
-export const ml: Seed[] = [
+const own: Seed[] = [
 	{ id: 'ml-cosine-similarity', title: 'Cosine similarity from scratch', level: 'E', topic: 'Vectors', prompt: 'Write a function that takes one query vector and a matrix of documents, then returns the cosine similarity to each document. Use NumPy with no Python loops. Handle zero vectors.', hint: 'Normalize both sides, and a single matrix product is enough.' },
 	{ id: 'ml-softmax', title: 'Numerically stable softmax', level: 'E', topic: 'Numerics', prompt: 'Write softmax for a batch of logits with shape (n, k). The result must be correct even when a logit is as large as 1000.', hint: 'Subtracting the same number from every logit does not change the result.' },
 	{ id: 'ml-train-test-split', title: 'Stratified train/test split', level: 'E', topic: 'Data', prompt: 'Split data into train and test sets while keeping the class proportions the same. The same seed must always give the same split.', hint: 'Shuffle and cut per class, not across the whole dataset at once.' },
@@ -17,4 +17,65 @@ export const ml: Seed[] = [
 	{ id: 'ml-mlp-backprop', title: 'Two-layer backpropagation', level: 'H', topic: 'Neural networks', prompt: 'Write the forward and backward pass for a network with one hidden layer, ReLU, and softmax cross-entropy. Prove the gradients are right with finite differences.', hint: 'The gradient of the loss with respect to the logits is the probabilities minus the one-hot labels.' },
 	{ id: 'ml-self-attention', title: 'Self-attention with a causal mask', level: 'H', topic: 'Transformers', prompt: 'Write scaled dot-product attention for an input of shape (batch, sequence, dimension). A token must not see the tokens after it.', hint: 'Fill the forbidden positions with negative infinity before the softmax, not after it.' },
 	{ id: 'ml-bpe', title: 'A simple BPE tokenizer', level: 'H', topic: 'Text', prompt: 'Train byte pair encoding on a small corpus, then write encode and decode. decode(encode(text)) must return the original text.', hint: 'When encoding, apply the merges in the order they were learned.' }
+];
+
+// Free Easy problems on Deep-ML. [Deep-ML number, title, topic]
+const deepMl: [number, string, string][] = [
+	[1, 'Matrix-Vector Dot Product', 'Linear Algebra'],
+	[2, 'Transpose of a Matrix', 'Linear Algebra'],
+	[3, 'Reshape Matrix', 'Linear Algebra'],
+	[4, 'Calculate Mean by Row or Column', 'Linear Algebra'],
+	[5, 'Scalar Multiplication of a Matrix', 'Linear Algebra'],
+	[10, 'Calculate Covariance Matrix', 'Statistics'],
+	[14, 'Linear Regression Using Normal Equation', 'Machine Learning'],
+	[22, 'Sigmoid Activation Function Understanding', 'Deep Learning'],
+	[24, 'Single Neuron', 'Deep Learning'],
+	[27, 'Transformation Matrix from Basis B to C', 'Linear Algebra'],
+	[29, 'Random Shuffle of Dataset', 'Machine Learning'],
+	[30, 'Batch Iterator for Dataset', 'Machine Learning'],
+	[34, 'One-Hot Encoding of Nominal Values', 'Machine Learning'],
+	[35, 'Convert Vector to Diagonal Matrix', 'Linear Algebra'],
+	[36, 'Calculate Accuracy Score', 'Machine Learning'],
+	[39, 'Implementation of Log Softmax Function', 'Deep Learning'],
+	[42, 'Implement ReLU Activation Function', 'Deep Learning'],
+	[43, 'Implement Ridge Regression Loss Function', 'Machine Learning'],
+	[44, 'Leaky ReLU Activation Function', 'Deep Learning'],
+	[45, 'Linear Kernel Function', 'Machine Learning'],
+	[56, 'KL Divergence Between Two Normal Distributions', 'Deep Learning'],
+	[64, 'Implement Gini Impurity Calculation for a Set of Classes', 'Machine Learning'],
+	[65, 'Implement Compressed Row Sparse Matrix (CSR) Format Conversion', 'Linear Algebra'],
+	[66, 'Implement Orthogonal Projection of a Vector onto a Line', 'Linear Algebra'],
+	[69, 'Calculate R-squared for Regression Analysis', 'Machine Learning'],
+	[70, 'Calculate Image Brightness', 'Computer Vision'],
+	[71, 'Calculate Root Mean Square Error (RMSE)', 'Machine Learning'],
+	[72, 'Calculate Jaccard Index for Binary Classification', 'Machine Learning'],
+	[73, 'Calculate Dice Score for Classification', 'Machine Learning'],
+	[75, 'Generate a Confusion Matrix for Binary Classification', 'Machine Learning'],
+	[78, 'Descriptive Statistics Calculator', 'Statistics'],
+	[81, 'Poisson Distribution Probability Calculator', 'Probability'],
+	[82, 'Grayscale Image Contrast Calculator', 'Computer Vision'],
+	[84, 'Phi Transformation for Polynomial Features', 'Linear Algebra'],
+	[86, 'Detect Overfitting or Underfitting', 'Machine Learning'],
+	[93, 'Calculate Mean Absolute Error (MAE)', 'Machine Learning'],
+	[95, 'Calculate the Phi Coefficient', 'Statistics'],
+	[99, 'Implement the Softplus Activation Function', 'Deep Learning'],
+	[112, 'Min-Max Scaling of Feature Values', 'Data Preprocessing'],
+	[113, 'Implement a Simple Residual Block with Shortcut Connection', 'Deep Learning'],
+	[114, 'Implement Global Average Pooling', 'Deep Learning'],
+	[118, 'Compute the Cross Product of Two 3D Vectors', 'Linear Algebra'],
+	[120, 'Bhattacharyya Distance Between Two Distributions', 'Statistics'],
+	[129, 'Calculate Unigram Probability from Corpus', 'NLP'],
+	[134, 'Compute Multi-class Cross-Entropy Loss', 'Deep Learning'],
+	[135, 'Implement Early Stopping Based on Validation Loss', 'Machine Learning'],
+	[141, 'Shift and Scale Array to Target Range', 'Machine Learning'],
+	[145, 'Adagrad Optimizer', 'Deep Learning'],
+	[146, 'Momentum Optimizer', 'Deep Learning'],
+	[153, 'StepLR Learning Rate Scheduler', 'Machine Learning'],
+	[154, 'ExponentialLR Learning Rate Scheduler', 'Machine Learning'],
+	[188, 'Gradient Checkpointing', 'Machine Learning'],
+];
+
+export const ml: Seed[] = [
+	...own,
+	...deepMl.map(([number, title, topic]): Seed => ({ id: `deep-ml-${number}`, title, level: 'E', topic, number, url: `https://www.deep-ml.com/problems/${number}` }))
 ];

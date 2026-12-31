@@ -1,6 +1,6 @@
 import type { Seed } from './index';
 
-// All from LeetCode SQL 50. [slug, title, level, topic, number, hint]
+// From LeetCode SQL 50. [slug, title, level, topic, number, hint]
 const rows: [string, string, Seed['level'], string, number, string][] = [
 	['recyclable-and-low-fat-products', 'Recyclable and Low Fat Products', 'E', 'Filter', 1757, 'Two conditions must both be true.'],
 	['find-customer-referee', 'Find Customer Referee', 'E', 'NULL', 584, 'What does NULL <> 2 return? Rows with an empty referee are easy to lose.'],
@@ -27,7 +27,56 @@ const rows: [string, string, Seed['level'], string, number, string][] = [
 	['department-top-three-salaries', 'Department Top Three Salaries', 'H', 'Window', 185, 'The top three distinct salaries, not three people. Which ranking function fits?']
 ];
 
-export const sql: Seed[] = rows.map(([id, title, level, topic, number, hint]) => ({
+// The remaining free Easy database problems on LeetCode. [slug, title, number]
+const easy: [string, string, number][] = [
+	['combine-two-tables', 'Combine Two Tables', 175],
+	['employees-earning-more-than-their-managers', 'Employees Earning More Than Their Managers', 181],
+	['duplicate-emails', 'Duplicate Emails', 182],
+	['customers-who-never-order', 'Customers Who Never Order', 183],
+	['delete-duplicate-emails', 'Delete Duplicate Emails', 196],
+	['game-play-analysis-i', 'Game Play Analysis I', 511],
+	['employee-bonus', 'Employee Bonus', 577],
+	['customer-placing-the-largest-number-of-orders', 'Customer Placing the Largest Number of Orders', 586],
+	['big-countries', 'Big Countries', 595],
+	['classes-with-at-least-5-students', 'Classes With at Least 5 Students', 596],
+	['sales-person', 'Sales Person', 607],
+	['triangle-judgement', 'Triangle Judgement', 610],
+	['biggest-single-number', 'Biggest Single Number', 619],
+	['not-boring-movies', 'Not Boring Movies', 620],
+	['swap-sex-of-employees', 'Swap Sex of Employees', 627],
+	['actors-and-directors-who-cooperated-at-least-three-times', 'Actors and Directors Who Cooperated At Least Three Times', 1050],
+	['product-sales-analysis-i', 'Product Sales Analysis I', 1068],
+	['sales-analysis-iii', 'Sales Analysis III', 1084],
+	['user-activity-for-the-past-30-days-i', 'User Activity for the Past 30 Days I', 1141],
+	['reformat-department-table', 'Reformat Department Table', 1179],
+	['list-the-products-ordered-in-a-period', 'List the Products Ordered in a Period', 1327],
+	['top-travellers', 'Top Travellers', 1407],
+	['group-sold-products-by-the-date', 'Group Sold Products By The Date', 1484],
+	['find-users-with-valid-e-mails', 'Find Users With Valid E-Mails', 1517],
+	['patients-with-a-condition', 'Patients With a Condition', 1527],
+	['bank-account-summary-ii', 'Bank Account Summary II', 1587],
+	['percentage-of-users-attended-a-contest', 'Percentage of Users Attended a Contest', 1633],
+	['average-time-of-process-per-machine', 'Average Time of Process per Machine', 1661],
+	['fix-names-in-a-table', 'Fix Names in a Table', 1667],
+	['invalid-tweets', 'Invalid Tweets', 1683],
+	['daily-leads-and-partners', 'Daily Leads and Partners', 1693],
+	['find-followers-count', 'Find Followers Count', 1729],
+	['the-number-of-employees-which-report-to-each-employee', 'The Number of Employees Which Report to Each Employee', 1731],
+	['find-total-time-spent-by-each-employee', 'Find Total Time Spent by Each Employee', 1741],
+	['primary-department-for-each-employee', 'Primary Department for Each Employee', 1789],
+	['rearrange-products-table', 'Rearrange Products Table', 1795],
+	['calculate-special-bonus', 'Calculate Special Bonus', 1873],
+	['the-latest-login-in-2020', 'The Latest Login in 2020', 1890],
+	['employees-with-missing-information', 'Employees With Missing Information', 1965],
+	['employees-whose-manager-left-the-company', 'Employees Whose Manager Left the Company', 1978],
+	['number-of-unique-subjects-taught-by-each-teacher', 'Number of Unique Subjects Taught by Each Teacher', 2356],
+	['find-valid-emails', 'Find Valid Emails', 3436],
+	['find-products-with-valid-serial-numbers', 'Find Products with Valid Serial Numbers', 3465],
+	['find-books-with-no-available-copies', 'Find Books with No Available Copies', 3570],
+	['find-users-with-high-token-usage', 'Find Users with High Token Usage', 3793],
+];
+
+const selected: Seed[] = rows.map(([id, title, level, topic, number, hint]) => ({
 	id,
 	title,
 	level,
@@ -36,3 +85,8 @@ export const sql: Seed[] = rows.map(([id, title, level, topic, number, hint]) =>
 	hint,
 	url: `https://leetcode.com/problems/${id}/`
 }));
+
+export const sql: Seed[] = [
+	...selected,
+	...easy.map(([id, title, number]): Seed => ({ id, title, level: 'E', number, url: `https://leetcode.com/problems/${id}/` }))
+];

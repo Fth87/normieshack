@@ -19,15 +19,15 @@ Strava, but for coding practice. Solve one problem every morning with a timer, w
 
 ## Problems
 
-The app ships with 221 problems for AI Engineer interview prep.
+The app ships with 612 problems for AI Engineer interview prep.
 
 | Track | Count | Source |
 | --- | --- | --- |
-| Algorithms | 150 | The NeetCode 150 list, with links to each problem |
-| SQL | 23 | Picked from LeetCode SQL 50, with links to each problem |
-| ML coding | 16 | Written for this app |
-| RAG and agents | 16 | Written for this app |
-| Interview theory | 16 | Written for this app |
+| Algorithms | 350 | NeetCode 150 plus 200 free Easy problems on LeetCode |
+| SQL | 68 | Free LeetCode database problems |
+| ML coding | 68 | 16 written for this app, 52 on Deep-ML |
+| RAG and agents | 64 | Written for this app |
+| Interview theory | 62 | Written for this app |
 
 ## Running it
 
