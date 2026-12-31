@@ -13,7 +13,7 @@ normieshack is a coding practice tracker that works like Strava. Solve one probl
 
 1. **Pick a problem.** The app recommends one every day. You can choose another or add your own.
 2. **Record.** Two timers with adjustable durations: attempt it yourself, then study the solution and rewrite the code.
-3. **Save.** Log the result and the key idea. The day counts toward your streak even if you did not finish.
+3. **Save.** Log the result and the key idea. The day counts toward your daily and weekly streaks even if you did not finish.
 4. **Recall.** Solved problems come back days later, so you can test whether you still remember them.
 
 | Problem and solution editor | Progress and streak calendar |

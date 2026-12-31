@@ -9,7 +9,7 @@
 	import TrackIcon from '#lib/components/track-icon.svelte';
 	import WeekChart from '#lib/components/week-chart.svelte';
 	import YouTabs from '#lib/components/you-tabs.svelte';
-	import { addDays, formatDay, formatMinutes, weekday } from '#lib/plan.js';
+	import { addDays, formatDay, formatMinutes, plural, weekday } from '#lib/plan.js';
 	import type { PageProps } from './$types';
 
 	let { data }: PageProps = $props();
@@ -26,7 +26,6 @@
 		return Array.from({ length: cells.length / 7 }, (_, i) => cells.slice(i * 7, i * 7 + 7));
 	});
 	const names = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
-	const days = (n: number) => `${n} ${n === 1 ? 'day' : 'days'}`;
 </script>
 
 <svelte:head><title>Profile</title></svelte:head>
@@ -59,11 +58,13 @@
 					<a class="grid size-10 place-items-center rounded-full hover:bg-muted" href={link(following)} aria-label={monthName(following)}><ChevronRight class="size-5" aria-hidden="true" /></a>
 				</nav>
 			</div>
-			<div class="mt-2 flex items-center gap-8">
-				<Flame weight={data.streak.current ? 'fill' : 'regular'} class={['size-10', data.streak.current ? 'text-primary' : 'text-muted-foreground']} aria-hidden="true" />
-				<dl class="flex gap-8">
-					<Stat large label="Streak" value={days(data.streak.current)} />
-					<Stat large label="Longest" value={days(data.streak.longest)} />
+			<div class="mt-2 flex items-center gap-6">
+				<Flame weight={data.streak.weekly.current ? 'fill' : 'regular'} class={['size-10 shrink-0', data.streak.weekly.current ? 'text-primary' : 'text-muted-foreground']} aria-hidden="true" />
+				<dl class="grid grid-cols-2 gap-x-8 gap-y-3 sm:grid-cols-4">
+					<Stat large label="Daily streak" value={plural(data.streak.daily.current, 'day')} />
+					<Stat large label="Weekly streak" value={plural(data.streak.weekly.current, 'week')} />
+					<Stat large label="Longest daily" value={plural(data.streak.daily.longest, 'day')} />
+					<Stat large label="Longest weekly" value={plural(data.streak.weekly.longest, 'week')} />
 				</dl>
 			</div>
 			<table class="mt-5 w-full table-fixed text-center">
@@ -82,7 +83,7 @@
 					{/each}
 				</tbody>
 			</table>
-			<p class="mt-3 text-sm text-muted-foreground">A filled circle means finished, an outline means not finished. Both count toward your streak.</p>
+			<p class="mt-3 text-sm text-muted-foreground">A filled circle means finished, an outline means not finished. Both count toward your streaks. One activity is enough to keep the day and the week.</p>
 		</section>
 	</div>
 

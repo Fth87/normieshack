@@ -16,6 +16,8 @@ export const weekday = (day: string) => new Date(`${day}T00:00:00Z`).getUTCDay()
 /** Monday of the same week. */
 export const monday = (day: string) => addDays(day, -((weekday(day) + 6) % 7));
 
+export const plural = (n: number, unit: string) => `${n} ${unit}${n === 1 ? '' : 's'}`;
+
 export const formatMinutes = (minutes: number) =>
 	minutes < 60 ? `${minutes}m` : `${Math.floor(minutes / 60)}h ${minutes % 60}m`;
 
@@ -39,17 +41,23 @@ export function nextReview(step: number, remembered: boolean, day: string) {
 	return { step: next, next_review: next < INTERVALS.length ? addDays(day, INTERVALS[next]) : null };
 }
 
-/** Consecutive days. A streak is not broken until today is over. */
-export function streaks(days: Iterable<string>, now: string) {
-	const active = new Set(days);
+/** Consecutive days, and consecutive weeks with at least one activity. */
+export const streaks = (days: string[], now: string) => ({
+	daily: run(days, now, 1),
+	weekly: run(days.map(monday), monday(now), 7)
+});
+
+/** A streak is not broken until the current day or week is over. */
+function run(dates: string[], now: string, step: number) {
+	const active = new Set(dates);
 	let current = 0;
-	for (let day = active.has(now) ? now : addDays(now, -1); active.has(day); day = addDays(day, -1)) current++;
+	for (let day = active.has(now) ? now : addDays(now, -step); active.has(day); day = addDays(day, -step)) current++;
 	let longest = 0;
-	let run = 0;
+	let length = 0;
 	let previous = '';
 	for (const day of [...active].sort()) {
-		run = previous && addDays(previous, 1) === day ? run + 1 : 1;
-		longest = Math.max(longest, run);
+		length = previous && addDays(previous, step) === day ? length + 1 : 1;
+		longest = Math.max(longest, length);
 		previous = day;
 	}
 	return { current, longest };

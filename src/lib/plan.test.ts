@@ -26,12 +26,20 @@ describe('reviews', () => {
 
 describe('streak', () => {
 	it('is not broken until today is over', () => {
-		expect(streaks(['2027-01-01', '2027-01-02'], '2027-01-03')).toEqual({ current: 2, longest: 2 });
-		expect(streaks(['2027-01-01', '2027-01-02'], '2027-01-04')).toEqual({ current: 0, longest: 2 });
+		expect(streaks(['2027-01-01', '2027-01-02'], '2027-01-03').daily).toEqual({ current: 2, longest: 2 });
+		expect(streaks(['2027-01-01', '2027-01-02'], '2027-01-04').daily).toEqual({ current: 0, longest: 2 });
 	});
 	it('counts each day once and crosses the new year', () => {
-		expect(streaks(['2027-01-01', '2026-12-31', '2027-01-01'], '2027-01-01')).toEqual({ current: 2, longest: 2 });
-		expect(streaks([], '2027-01-01')).toEqual({ current: 0, longest: 0 });
+		expect(streaks(['2027-01-01', '2026-12-31', '2027-01-01'], '2027-01-01').daily).toEqual({ current: 2, longest: 2 });
+		expect(streaks([], '2027-01-01').daily).toEqual({ current: 0, longest: 0 });
+	});
+	it('counts weeks from Monday to Sunday, and the current week is not a miss yet', () => {
+		// Friday, then the Sunday of the next week. Monday Jan 11 starts a new week.
+		const days = ['2027-01-01', '2027-01-10'];
+		expect(streaks(days, '2027-01-10').weekly).toEqual({ current: 2, longest: 2 });
+		expect(streaks(days, '2027-01-17').weekly).toEqual({ current: 2, longest: 2 });
+		expect(streaks(days, '2027-01-18').weekly).toEqual({ current: 0, longest: 2 });
+		expect(streaks(['2027-01-04', '2027-01-05'], '2027-01-05').weekly).toEqual({ current: 1, longest: 1 });
 	});
 });
 

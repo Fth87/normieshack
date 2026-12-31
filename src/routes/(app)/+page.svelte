@@ -9,7 +9,7 @@
 	import TrackIcon from '#lib/components/track-icon.svelte';
 	import { Button } from '#lib/components/ui/button/index.js';
 	import coffee from '#lib/assets/coffee.svg';
-	import { formatDay } from '#lib/plan.js';
+	import { formatDay, plural } from '#lib/plan.js';
 	import type { PageProps } from './$types';
 
 	let { data, form }: PageProps = $props();
@@ -29,7 +29,7 @@
 		<dl class="mt-4 grid grid-cols-3">
 			<Stat label="Activities" value={data.counts.activities} />
 			<Stat label="Solved" value={data.counts.solved} />
-			<Stat label="Streak" value={data.streak.current} />
+			<Stat label="Streak" value="{data.streak.daily.current}d" />
 		</dl>
 		<a class="link mt-5 block border-t pt-4 text-sm" href="/profile">See your progress</a>
 	</aside>
@@ -37,10 +37,14 @@
 	<div class="grid gap-3 sm:gap-5">
 		<section class="panel" aria-labelledby="streak">
 			<div class="flex items-center justify-between gap-4">
-				<h2 id="streak" class="flex items-center gap-2 text-xl font-bold">
-					<Flame weight={data.streak.current ? 'fill' : 'regular'} class={['size-6', data.streak.current ? 'text-primary' : 'text-muted-foreground']} aria-hidden="true" />
-					{data.streak.current ? `${data.streak.current}-day streak` : 'No streak yet'}
-				</h2>
+				<h2 id="streak" class="sr-only">Streaks</h2>
+				<div class="flex items-center gap-4">
+					<Flame weight={data.streak.weekly.current ? 'fill' : 'regular'} class={['size-9', data.streak.weekly.current ? 'text-primary' : 'text-muted-foreground']} aria-hidden="true" />
+					<dl class="flex gap-6">
+						<Stat label="Daily streak" value={plural(data.streak.daily.current, 'day')} />
+						<Stat label="Weekly streak" value={plural(data.streak.weekly.current, 'week')} />
+					</dl>
+				</div>
 				<a class="link py-1 text-sm" href="/profile">Calendar</a>
 			</div>
 			<ol class="mt-4 grid grid-cols-7">
