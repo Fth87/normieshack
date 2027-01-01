@@ -34,8 +34,23 @@
 	{/each}
 </nav>
 
+{#if data.topics.length && !data.q}
+	<nav class="-mx-4 mt-5 flex gap-2 overflow-x-auto px-4 pb-1 sm:mx-0 sm:flex-wrap sm:px-0" aria-label="Topics" data-sveltekit-reset="false">
+		{#each [{ name: '', total: 0, done: 0 }, ...data.topics] as topic (topic.name)}
+			<a
+				class="flex h-9 shrink-0 items-center gap-1.5 rounded-md border border-input px-3 text-sm font-semibold hover:bg-muted aria-[current]:border-link aria-[current]:text-link"
+				href="/problems?{new URLSearchParams({ track: data.tab, ...(topic.name && { topic: topic.name }), ...(data.status && { status: data.status }) })}"
+				aria-current={data.topic === topic.name ? 'true' : undefined}
+			>
+				{topic.name || 'All topics'}{#if topic.name}<span class="font-normal text-muted-foreground tabular-nums">{topic.done}/{topic.total}</span>{/if}
+			</a>
+		{/each}
+	</nav>
+{/if}
+
 <form class="mt-5 flex flex-wrap gap-3" role="search">
 	<input type="hidden" name="track" value={data.tab} />
+	{#if data.topic}<input type="hidden" name="topic" value={data.topic} />{/if}
 	<Input class="h-10 w-full sm:w-72" type="search" name="q" value={data.q} placeholder="Search title or number" aria-label="Search title or number in every track" />
 	<NativeSelect class="[&_select]:h-10" name="status" value={data.status} aria-label="Status" onchange={(event) => event.currentTarget.form?.requestSubmit()}>
 		<NativeSelectOption value="">Any status</NativeSelectOption>
@@ -67,7 +82,7 @@
 			</li>
 		{/each}
 	</ul>
-{:else if data.q || data.status}
+{:else if data.q || data.status || data.topic}
 	<p class="mt-8">No matching problems. <a class="link" href="/problems?track={data.tab}">Clear filters</a></p>
 {:else}
 	<p class="mt-8 max-w-prose">You haven't added any problems. The ones you add are recommended first on their track's day. <a class="link" href="/problems/new">Add your first problem</a></p>

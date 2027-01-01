@@ -53,14 +53,14 @@ export type Database = {
                   ]
                 },"custom_problems": {
                   Row: {
-                    "created_at": string,"id": string,"level": string,"prompt": string,"title": string,"track": string,"url": string | null,"user_id": string
+                    "created_at": string,"id": string,"level": string,"prompt": string,"title": string,"topic": string | null,"track": string,"url": string | null,"user_id": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "created_at"?: string,"id"?: string,"level": string,"prompt"?: string,"title": string,"track": string,"url"?: string | null,"user_id"?: string
+                    "created_at"?: string,"id"?: string,"level": string,"prompt"?: string,"title": string,"topic"?: string | null,"track": string,"url"?: string | null,"user_id"?: string
                   }
                   Update: {
-                    "created_at"?: string,"id"?: string,"level"?: string,"prompt"?: string,"title"?: string,"track"?: string,"url"?: string | null,"user_id"?: string
+                    "created_at"?: string,"id"?: string,"level"?: string,"prompt"?: string,"title"?: string,"topic"?: string | null,"track"?: string,"url"?: string | null,"user_id"?: string
                   }
                   Relationships: [
                     

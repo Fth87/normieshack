@@ -1,5 +1,5 @@
 import { error } from '@sveltejs/kit';
-import { catalog, LEVELS, TRACKS, type Level, type Problem, type Track } from '#lib/catalog/index.js';
+import { catalog, LEVELS, TOPICS, TRACKS, type Level, type Problem, type Track } from '#lib/catalog/index.js';
 
 type Client = App.Locals['supabase'];
 
@@ -12,19 +12,20 @@ export function must<T>(result: { data: T; error: { message: string } | null }):
 	return result.data as NonNullable<T>;
 }
 
-type CustomRow = { id: string; title: string; track: string; level: string; url: string | null; prompt: string };
+type CustomRow = { id: string; title: string; track: string; level: string; topic: string | null; url: string | null; prompt: string };
 const fromRow = (row: CustomRow): Problem => ({
 	id: row.id,
 	title: row.title,
 	track: row.track as Track,
 	level: row.level as Level,
+	topic: row.topic ?? undefined,
 	url: row.url ?? undefined,
 	prompt: row.prompt || undefined,
 	custom: true
 });
 
 export async function getProblems(supabase: Client): Promise<Problem[]> {
-	const rows = must(await supabase.from('custom_problems').select('id, title, track, level, url, prompt').order('created_at'));
+	const rows = must(await supabase.from('custom_problems').select('id, title, track, level, topic, url, prompt').order('created_at'));
 	return [...catalog, ...rows.map(fromRow)];
 }
 
@@ -42,7 +43,7 @@ export const getActivities = async (supabase: Client) =>
 
 export function parseProblem(data: FormData) {
 	const text = (name: string) => String(data.get(name) ?? '').trim();
-	const values = { title: text('title'), track: text('track'), level: text('level'), url: text('url'), prompt: text('prompt') };
+	const values = { title: text('title'), track: text('track'), level: text('level'), topic: text('topic'), url: text('url'), prompt: text('prompt') };
 	const errors: { title?: string; url?: string; prompt?: string } = {};
 	if (!values.title) errors.title = 'Enter a title.';
 	else if (values.title.length > 200) errors.title = 'The title can have at most 200 characters.';
@@ -50,7 +51,9 @@ export function parseProblem(data: FormData) {
 		errors.url = 'The link must start with http:// or https://.';
 	if (values.prompt.length > 20000) errors.prompt = 'The description can have at most 20,000 characters.';
 	if (!Object.hasOwn(TRACKS, values.track) || !Object.hasOwn(LEVELS, values.level)) error(400, 'Unknown track or level.');
-	return { values, errors, row: { ...values, url: values.url || null }, valid: Object.keys(errors).length === 0 };
+	// Without JavaScript the list shows topics of every track, so drop one that does not fit.
+	if (!TOPICS[values.track as Track].includes(values.topic)) values.topic = '';
+	return { values, errors, row: { ...values, topic: values.topic || null, url: values.url || null }, valid: Object.keys(errors).length === 0 };
 }
 
 type DocNode = { type?: string; text?: string; content?: DocNode[] };
