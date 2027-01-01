@@ -1,5 +1,5 @@
 import { fail } from '@sveltejs/kit';
-import { addDays, monday, nextReview, planDays, REVIEWS_PER_DAY, streaks, today } from '#lib/plan.js';
+import { addDays, getFocus, monday, nextReview, planDays, REVIEWS_PER_DAY, streaks, today } from '#lib/plan.js';
 import { buildFeed, dayActivity, getActivities, getAttempts, getProblems, must } from '#lib/server/data.js';
 import type { Actions, PageServerLoad } from './$types';
 
@@ -31,7 +31,7 @@ export const load: PageServerLoad = async ({ locals: { supabase } }) => {
 		unfinished,
 		reviews,
 		active,
-		plan: planDays(problems, skip, active ? addDays(now, 1) : now, active ? 5 : 6),
+		plan: planDays(problems, skip, active ? addDays(now, 1) : now, active ? 5 : 6, getFocus(problems, attempts, activities, now)),
 		streak: streaks(activities.map((a) => a.day), now),
 		week: week.map((day) => ({ day, activity: dayActivity(activities, byId, day) })),
 		counts: { activities: activities.length, solved: solved.size },

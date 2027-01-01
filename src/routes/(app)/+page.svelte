@@ -13,7 +13,8 @@
 	import type { PageProps } from './$types';
 
 	let { data, form }: PageProps = $props();
-	const next = $derived(data.active ? undefined : data.plan.at(0)?.problem);
+	const pick = $derived(data.active ? undefined : data.plan.at(0));
+	const next = $derived(pick?.problem);
 	const upcoming = $derived(data.plan.slice(data.active ? 0 : 1));
 	const others = $derived(data.unfinished.filter((p) => p.id !== data.current?.id).slice(0, 5));
 	const review = $derived(data.reviews.at(0));
@@ -71,6 +72,7 @@
 				</dl>
 				<Button class="mt-5 h-12 w-full" href="/problems/{problem.id}">{data.current ? 'Continue' : 'Start this problem'}</Button>
 				{#if !data.current}
+					{#if pick?.weak}<p class="mt-3 text-sm text-muted-foreground">Picked from a topic that <a class="link" href="/profile#topics">needs work</a>.</p>{/if}
 					<p class="mt-3 flex flex-wrap justify-center gap-x-8">
 						<a class="link py-1" href="/problems">Choose another problem</a>
 						<a class="link py-1" href="/problems/new">Add your own problem</a>

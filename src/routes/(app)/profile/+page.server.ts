@@ -1,5 +1,5 @@
 import { LEVELS, TRACKS } from '#lib/catalog/index.js';
-import { addDays, monday, streaks, today } from '#lib/plan.js';
+import { addDays, monday, streaks, today, topicStats } from '#lib/plan.js';
 import { dayActivity, getActivities, getAttempts, getProblems } from '#lib/server/data.js';
 import type { PageServerLoad } from './$types';
 
@@ -28,6 +28,7 @@ export const load: PageServerLoad = async ({ url, locals: { supabase } }) => {
 		weeks,
 		streak: streaks(activities.map((a) => a.day), now),
 		days: Object.fromEntries(days.map((day) => [day, dayActivity(activities, byId, day)])),
+		topics: topicStats(problems, attempts, activities, now),
 		// Fastest among the problems solved without help.
 		records: Object.entries(LEVELS).flatMap(([level, label]) => {
 			const best = activities

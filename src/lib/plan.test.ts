@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { catalog, type Problem } from './catalog';
-import { addDays, firstReview, nextReview, planDays, ROTATION, streaks, today, weekday } from './plan';
+import { catalog, TOPICS, type Problem } from './catalog';
+import { addDays, firstReview, getFocus, nextReview, planDays, ROTATION, streaks, today, topicStats, weekday } from './plan';
 
 describe('dates', () => {
 	it('uses Jakarta time, not UTC', () => {
@@ -66,5 +66,32 @@ describe('daily plan', () => {
 	});
 	it('has unique ids across the catalog', () => {
 		expect(new Set(catalog.map((p) => p.id)).size).toBe(catalog.length);
+	});
+});
+
+describe('topics', () => {
+	const solved = (problem_id: string, outcome: string, minutes: number, solved_on = '2027-01-01') => ({ problem_id, outcome, minutes, solved_on, day: solved_on });
+	it('covers every problem, and each topic has more than one', () => {
+		expect(catalog.filter((p) => !p.topic)).toEqual([]);
+		for (const [track, topics] of Object.entries(TOPICS))
+			for (const topic of topics) expect(catalog.filter((p) => p.track === track && p.topic === topic).length, `${track} ${topic}`).toBeGreaterThan(1);
+	});
+	it('calls a topic weak when half of it needed help, ran long, or was left unfinished', () => {
+		const list = [solved('min-stack', 'hint', 10), solved('valid-parentheses', 'self', 20), solved('two-sum', 'self', 26), solved('valid-anagram', 'self', 20), solved('group-anagrams', 'self', 40), solved('climbing-stairs', 'hint', 5)];
+		const stats = topicStats(catalog, list, [...list, { problem_id: 'daily-temperatures', day: '2027-01-02', minutes: 5 }], '2027-01-02');
+		expect(stats).toEqual([
+			{ track: 'algorithms', topic: 'Stack', good: 1, total: 2, status: 'weak' },
+			{ track: 'algorithms', topic: 'Dynamic programming', good: 0, total: 1, status: 'unsure' },
+			{ track: 'algorithms', topic: 'Arrays and hashing', good: 2, total: 3, status: 'good' }
+		]);
+		expect(topicStats(catalog, [], [{ problem_id: 'min-stack', day: '2027-01-01', minutes: 5 }], '2027-01-02')[0]).toMatchObject({ good: 0, total: 1 });
+	});
+	it('favors a weak topic without repeating it back to back, and stays Easy', () => {
+		const list = [solved('climbing-stairs', 'hint', 5), solved('house-robber', 'solution', 50)];
+		const focus = getFocus(catalog, list, list, '2027-01-02');
+		// Mondays, Wednesdays, and Fridays are algorithm days.
+		const plan = planDays(catalog, new Set(list.map((a) => a.problem_id)), '2027-01-04', 14, focus).filter((p) => p.problem.track === 'algorithms');
+		expect(plan.map((p) => p.problem.topic === 'Dynamic programming')).toEqual([false, true, false, true, false, true]);
+		expect(plan.every((p) => p.problem.level === 'E' && p.weak === (p.problem.topic === 'Dynamic programming'))).toBe(true);
 	});
 });

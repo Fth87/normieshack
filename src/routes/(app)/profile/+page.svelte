@@ -25,8 +25,23 @@
 		while (cells.length % 7) cells.push(null);
 		return Array.from({ length: cells.length / 7 }, (_, i) => cells.slice(i * 7, i * 7 + 7));
 	});
+	const STATUS = { weak: 'Needs work', good: 'Going well', unsure: 'Too early to tell' };
 	const names = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
 </script>
+
+{#snippet topicRow(topic: PageProps['data']['topics'][number])}
+	<li>
+		<a class="group block" href="/problems?{new URLSearchParams({ track: topic.track, topic: topic.topic })}">
+			<span class="flex items-center gap-2">
+				<TrackIcon track={topic.track} class="size-5 shrink-0" /><span class="sr-only">{TRACKS[topic.track]}: </span>
+				<span class="min-w-0 flex-1 group-hover:text-link">{topic.topic}</span>
+				<span class="text-sm tabular-nums">{topic.good} of {topic.total}</span>
+			</span>
+			<span class="mt-1.5 block h-1.5 overflow-hidden rounded-full bg-secondary"><span class="block h-full bg-primary" style:width="{(topic.good / topic.total) * 100}%"></span></span>
+			<span class={['mt-1 block text-sm', topic.status === 'weak' ? 'font-semibold text-link' : 'text-muted-foreground']}>{STATUS[topic.status]}</span>
+		</a>
+	</li>
+{/snippet}
 
 <svelte:head><title>Profile</title></svelte:head>
 
@@ -84,6 +99,26 @@
 				</tbody>
 			</table>
 			<p class="mt-3 text-sm text-muted-foreground">A filled circle means finished, an outline means not finished. Both count toward your streaks. One activity is enough to keep the day and the week.</p>
+		</section>
+
+		<section class="panel scroll-mt-4" aria-labelledby="topics">
+			<h2 id="topics" class="text-xl font-bold">Topics</h2>
+			{#if data.topics.length}
+				<p class="mt-1 text-sm text-muted-foreground">How many of your latest problems, up to 6 per topic, you solved on your own within the target time. The daily pick favors topics that need work.</p>
+				<ul class="mt-4 grid gap-x-10 gap-y-4 sm:grid-cols-2">
+					{#each data.topics.slice(0, 8) as topic (topic.track + topic.topic)}{@render topicRow(topic)}{/each}
+				</ul>
+				{#if data.topics.length > 8}
+					<details class="mt-4">
+						<summary class="w-fit cursor-pointer py-1 font-semibold">Show {data.topics.length - 8} more</summary>
+						<ul class="mt-3 grid gap-x-10 gap-y-4 sm:grid-cols-2">
+							{#each data.topics.slice(8) as topic (topic.track + topic.topic)}{@render topicRow(topic)}{/each}
+						</ul>
+					</details>
+				{/if}
+			{:else}
+				<p class="mt-2 text-sm text-muted-foreground">Solve a few problems, and the topics that need work will show up here.</p>
+			{/if}
 		</section>
 	</div>
 
