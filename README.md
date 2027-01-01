@@ -11,9 +11,9 @@ normieshack is a coding practice tracker that works like Strava. Solve one probl
 
 ## How it works
 
-1. **Pick a problem.** The app recommends one every day. You can choose another or add your own.
+1. **Pick a problem.** The app recommends one every day and favors topics that need work. You can filter by topic, choose another problem, or add your own.
 2. **Record.** Two timers with adjustable durations: attempt it yourself, then study the solution and rewrite the code.
-3. **Save.** Log the result and the key idea. The day counts toward your daily and weekly streaks even if you did not finish.
+3. **Save.** Log the result and the key idea. The day counts toward your daily and weekly streaks even if you did not finish. Finished problems get an image sized for Instagram or WhatsApp Stories.
 4. **Recall.** Solved problems come back days later, so you can test whether you still remember them.
 
 | Problem and solution editor | Progress and streak calendar |
@@ -22,7 +22,7 @@ normieshack is a coding practice tracker that works like Strava. Solve one probl
 
 ## Problems
 
-612 problems for AI Engineer interview prep. 444 of them are Easy, enough for a new one every day of the year. The track changes with the day of the week.
+612 problems for AI Engineer interview prep. 444 of them are Easy, enough for a new one every day of the year. The track changes with the day of the week, and every problem has a topic, such as Dynamic programming, Stack, or Joins.
 
 | Track | Easy | Medium | Hard | Source |
 | --- | --: | --: | --: | --- |
@@ -96,7 +96,8 @@ Built with SvelteKit 3 and Svelte 5, Supabase (Postgres and Google login), Tailw
 | Location | Contents |
 | --- | --- |
 | `src/lib/catalog` | Built-in problems per track |
-| `src/lib/plan.ts` | Daily plan, streaks, and review schedule |
+| `src/lib/plan.ts` | Daily plan, weak topics, streaks, and review schedule |
+| `src/lib/share-card.ts` | Draws the Story image |
 | `src/lib/timer.ts` | The two timer phases |
 | `src/routes/(app)` | Home, Problems, Record, Notes, Profile, and Activities |
 | `supabase/migrations` | Tables and access rules |
