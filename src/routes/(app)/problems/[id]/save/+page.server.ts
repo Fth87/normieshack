@@ -58,7 +58,9 @@ export const actions: Actions = {
 		if (isDay(from) && from !== day) {
 			if ((await supabase.from('activities').delete().eq('problem_id', params.id).eq('day', from)).error) return failed();
 		}
-		redirect(303, '/');
+		// Just finished, not an edit of an earlier result.
+		const finished = done && old?.solved_on !== day && old?.solved_on !== from;
+		redirect(303, finished ? `/problems/${params.id}/share?date=${day}&saved` : '/');
 	},
 	delete: async ({ request, params, locals: { supabase } }) => {
 		const day = String((await request.formData()).get('from'));

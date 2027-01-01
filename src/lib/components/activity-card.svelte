@@ -27,7 +27,8 @@
 				<TrackIcon track={item.track} class="size-4" />{date}, {TRACKS[item.track]}
 			</p>
 		</div>
-		<a class="link ml-auto py-2 text-sm" href="/problems/{item.id}/save?date={item.day}" aria-label="Edit activity {item.title}">Edit</a>
+		<a class="link ml-auto py-2 text-sm" href="/problems/{item.id}/share?date={item.day}" aria-label="Share activity {item.title}">Share</a>
+		<a class="link py-2 text-sm" href="/problems/{item.id}/save?date={item.day}" aria-label="Edit activity {item.title}">Edit</a>
 	</div>
 	<h3 class="mt-3 text-xl font-bold"><a class="hover:text-link" href="/problems/{item.id}">{item.title}</a></h3>
 	<dl class="mt-2 flex flex-wrap gap-x-7 gap-y-2">
