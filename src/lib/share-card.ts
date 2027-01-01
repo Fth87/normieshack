@@ -53,14 +53,23 @@ export async function drawShareCard(canvas: HTMLCanvasElement, card: ShareCard, 
 		ctx.fillStyle = color;
 		ctx.fillText(value, x, y);
 	};
-	const stats = (items: [string, string][], y: number, size: number, gap: number) => {
+	const stats = (items: [string, string][], y: number, gap: number) => {
+		const width = (value: string, size: number, weight: number) => {
+			ctx.font = `${weight} ${size}px ${FAMILY}`;
+			return ctx.measureText(value).width;
+		};
+		let size = 68;
+		let widths: number[];
+		do {
+			size -= 4;
+			widths = items.map(([label, value]) => Math.max(width(label, 34, 500), width(value, size, 700)));
+		} while (widths.reduce((sum, w) => sum + w, gap * (items.length - 1)) > WIDE && size > 32);
 		let x = LEFT;
-		for (const [label, value] of items) {
+		items.forEach(([label, value], i) => {
 			text(label, x, y, 34, 500, '#b4b4ae');
-			const labelWidth = ctx.measureText(label).width;
-			text(value, x, y + size + 14, size, 700, '#ffffff');
-			x += Math.max(labelWidth, ctx.measureText(value).width) + gap;
-		}
+			text(value, x, y + 78, size, 700, '#ffffff');
+			x += widths[i] + gap;
+		});
 	};
 
 	ctx.fillStyle = '#1d1d1b';
@@ -84,7 +93,7 @@ export async function drawShareCard(canvas: HTMLCanvasElement, card: ShareCard, 
 	const result = { self: 'On my own', hint: 'With a hint', solution: 'Studied it' }[card.outcome ?? ''] ?? 'In progress';
 	const facts: [string, string][] = [['Level', LEVELS[card.level]], ['Result', result]];
 	if (card.minutes) facts.unshift(['Time', formatMinutes(card.minutes)]);
-	stats(facts, 970, 64, 64);
+	stats(facts, 970, 64);
 
 	// One dot per day of the year, the same motif as the banner.
 	const first = `${card.day.slice(0, 4)}-01-01`;
@@ -99,5 +108,5 @@ export async function drawShareCard(canvas: HTMLCanvasElement, card: ShareCard, 
 		ctx.fill();
 	}
 
-	stats([['Daily streak', plural(card.streak.daily.current, 'day')], ['Weekly streak', plural(card.streak.weekly.current, 'week')]], 1585, 64, 90);
+	stats([['Daily streak', plural(card.streak.daily.current, 'day')], ['Weekly streak', plural(card.streak.weekly.current, 'week')]], 1585, 90);
 }
