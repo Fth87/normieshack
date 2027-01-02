@@ -5,7 +5,7 @@
 
 normieshack is a coding practice tracker that works like Strava. Solve one problem every morning with a timer, write down the solution, and keep your streak.
 
-**[Open the app](https://normieshack.pages.dev)** · [Problems](#problems) · [Run your own](#run-your-own) · [Development](#development)
+**[Open the app](https://normieshack.pages.dev)** · [Connect an AI app](#connect-an-ai-app) · [Problems](#problems) · [Run your own](#run-your-own) · [Development](#development)
 
 ![Home page with this week's streak, the problem in progress, and the activity feed](docs/home.png)
 
@@ -19,6 +19,12 @@ normieshack is a coding practice tracker that works like Strava. Solve one probl
 | Problem and solution editor | Progress and streak calendar |
 | --- | --- |
 | ![Problem page with a timer and a code editor](docs/problem.png) | ![12-week chart, streak calendar, and personal records](docs/profile.png) |
+
+## Connect an AI app
+
+normieshack has an [MCP](https://modelcontextprotocol.io) server at `https://normieshack.pages.dev/mcp`. Claude and other AI apps can use it to look up today's problem and your progress, search problems, log practice, and read or add notes.
+
+In the app, open the profile menu and choose **Connect an AI app** for the steps. You log in and approve each app, and you can disconnect it on the same page. Connected apps can never delete your data.
 
 ## Problems
 
@@ -59,6 +65,8 @@ pnpm dev
 3. In Supabase, open Authentication, Sign In / Providers, and enable Google with that Client ID and Client Secret. Turn off the Email provider.
 4. In Authentication, URL Configuration, set the Site URL to `http://localhost:5180` and add `http://localhost:5180/auth/confirm` to the Redirect URLs.
 
+5. Optional, for AI apps: in Authentication, OAuth Server, enable the server, set the Authorization Path to `/oauth/consent`, and allow dynamic client registration.
+
 The Client Secret belongs in Supabase only, never in `.env` or in the code.
 
 </details>
@@ -98,6 +106,7 @@ Built with SvelteKit 3 and Svelte 5, Supabase (Postgres and Google login), Tailw
 | `src/lib/catalog` | Built-in problems per track |
 | `src/lib/plan.ts` | Daily plan, weak topics, streaks, and review schedule |
 | `src/lib/share-card.ts` | Draws the Story image |
+| `src/lib/server/mcp.ts` | Tools for AI apps |
 | `src/lib/timer.ts` | The two timer phases |
 | `src/routes/(app)` | Home, Problems, Record, Notes, Profile, and Activities |
 | `supabase/migrations` | Tables and access rules |
@@ -110,7 +119,7 @@ pnpm check
 
 After changing a table, run `pnpm db:types`. Commits follow [Conventional Commits](https://www.conventionalcommits.org).
 
-Every table uses Row Level Security, so an account can only read and change its own data.
+Every table uses Row Level Security, so an account can only read and change its own data. Connected AI apps use the same rules, without delete.
 
 ## Credits
 
