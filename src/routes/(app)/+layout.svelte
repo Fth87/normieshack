@@ -46,6 +46,7 @@
 				</div>
 				<a class="mt-2 block px-4 py-2.5 hover:bg-muted" href="/profile" onclick={() => menu?.hidePopover()}>My profile</a>
 				<a class="block px-4 py-2.5 hover:bg-muted" href="/activities" onclick={() => menu?.hidePopover()}>My activities</a>
+				<a class="block px-4 py-2.5 hover:bg-muted" href="/connect" onclick={() => menu?.hidePopover()}>Connect an AI app</a>
 				<form class="mt-2 border-t pt-2" method="POST" action="/login?/logout"><button class="w-full px-4 py-2.5 text-left hover:bg-muted">Log out</button></form>
 			</div>
 		</div>

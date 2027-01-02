@@ -28,9 +28,11 @@ export const handle: Handle = async ({ event, resolve }) => {
 	event.locals.profile = { name: full_name || email.split('@')[0], email, photo: avatar_url };
 
 	const { pathname } = event.url;
-	const open = pathname === '/login' || pathname.startsWith('/auth/');
+	const open = ['/login', '/mcp'].includes(pathname) || pathname.startsWith('/auth/') || pathname.startsWith('/.well-known/');
 	if (!event.locals.userId && !open) {
 		if (pathname.startsWith('/api/')) return new Response('Not logged in', { status: 401 });
+		// Google sends people to /auth/confirm, which brings them back to the AI app's request.
+		if (pathname === '/oauth/consent') event.cookies.set('next', pathname + event.url.search, { path: '/', maxAge: 600 });
 		redirect(303, '/login');
 	}
 
