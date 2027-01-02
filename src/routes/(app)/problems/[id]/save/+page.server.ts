@@ -1,9 +1,7 @@
 import { fail, redirect } from '@sveltejs/kit';
-import { firstReview, OUTCOMES, today, type Outcome } from '#lib/plan.js';
-import { getProblem, must } from '#lib/server/data.js';
+import { isDay, OUTCOMES, today, type Outcome } from '#lib/plan.js';
+import { getProblem, must, saveActivity } from '#lib/server/data.js';
 import type { Actions, PageServerLoad } from './$types';
-
-const isDay = (value: string) => /^20\d\d-(0[1-9]|1[0-2])-\d\d$/.test(value) && !Number.isNaN(Date.parse(value)) && value <= today();
 
 export const load: PageServerLoad = async ({ params, url, locals: { supabase } }) => {
 	const asked = url.searchParams.get('date') ?? '';
@@ -35,32 +33,13 @@ export const actions: Actions = {
 		await getProblem(supabase, params.id);
 		const failed = () => fail(503, { values, errors, message: "The activity wasn't saved. Your text is still here, so try saving again." });
 
-		const activity = await supabase
-			.from('activities')
-			.upsert({ problem_id: params.id, day, minutes: Number(minutes) || null, study_minutes: Number(study_minutes) || null, outcome: done ? outcome : null });
-		if (activity.error) return failed();
-
-		const from = text('from');
-		const old = must(await supabase.from('attempts').select('outcome, solved_on, step, next_review').eq('problem_id', params.id)).at(0);
-		if (done && (!old || old.solved_on <= day || old.solved_on === from)) {
-			// Editing only the text does not restart the review schedule.
-			const schedule =
-				old?.outcome === outcome && old.solved_on === day
-					? { step: old.step, next_review: old.next_review }
-					: firstReview(outcome as Outcome, day);
-			const attempt = await supabase.from('attempts').upsert({ problem_id: params.id, outcome, key_idea, solved_on: day, ...schedule });
-			if (attempt.error) return failed();
-		} else if (!done && old && (old.solved_on === day || old.solved_on === from)) {
-			if ((await supabase.from('attempts').delete().eq('problem_id', params.id)).error) return failed();
-		}
-
-		// The date changed, so move the activity away from the old date.
-		if (isDay(from) && from !== day) {
-			if ((await supabase.from('activities').delete().eq('problem_id', params.id).eq('day', from)).error) return failed();
-		}
-		// Just finished, not an edit of an earlier result.
-		const finished = done && old?.solved_on !== day && old?.solved_on !== from;
-		redirect(303, finished ? `/problems/${params.id}/share?date=${day}&saved` : '/');
+		const saved = await saveActivity(
+			supabase,
+			{ problem_id: params.id, day, minutes: Number(minutes) || null, study_minutes: Number(study_minutes) || null, outcome: done ? (outcome as Outcome) : null, key_idea },
+			text('from')
+		);
+		if (!saved) return failed();
+		redirect(303, saved.finished ? `/problems/${params.id}/share?date=${day}&saved` : '/');
 	},
 	delete: async ({ request, params, locals: { supabase } }) => {
 		const day = String((await request.formData()).get('from'));

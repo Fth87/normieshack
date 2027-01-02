@@ -5,6 +5,9 @@ const ZONE = 'Asia/Jakarta';
 export const today = (now = new Date()) =>
 	new Intl.DateTimeFormat('en-CA', { timeZone: ZONE }).format(now);
 
+/** A real date that is not in the future. */
+export const isDay = (value: string) => /^20\d\d-(0[1-9]|1[0-2])-\d\d$/.test(value) && !Number.isNaN(Date.parse(value)) && value <= today();
+
 export function addDays(day: string, n: number) {
 	const date = new Date(`${day}T00:00:00Z`);
 	date.setUTCDate(date.getUTCDate() + n);
